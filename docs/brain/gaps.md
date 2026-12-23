@@ -3,7 +3,7 @@
 ## Active
 
 - **Duplicate LLM stack:** `app/ai/gateway` is canonical, but empty/legacy `app/ai/llm/*` and `app/factories/llm_factory.py` still exist. Do not extend them. Cleanup requires a separate approved task (no deletes in this restructuring).
-- **Empty scaffolds:** ~127 empty `.py` files under `API/app`. Feature folders in Angular are mostly `.gitkeep`. Agents must treat them as placeholders, not finished APIs.
+- **Empty scaffolds:** ~127 empty `.py` files under `API/app`. Frontend feature folders are mostly `.gitkeep`. Agents must treat them as placeholders, not finished APIs.
 - **Config split:** Gateway still loads `.env` in `app/ai/gateway/config.py`. Target is `app/core/config.py` (pydantic-settings) for all settings.
 - **docker-compose / Dockerfile:** Files exist but are empty — no Mongo/API container path yet.
 - **Mongo partially wired:** Beanie init + FastAPI Users `users` / `accessTokens` via `MONGODB_URI`. Other Motor repositories remain empty; docker-compose Mongo path still missing.

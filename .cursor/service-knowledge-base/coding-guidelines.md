@@ -6,8 +6,8 @@
 - LLM: `app/ai/gateway` only. Do not extend `app/ai/llm/*`.
 - Config via `app/core/config.py` / `.env` — no scattered `os.getenv`.
 - Errors: typed exceptions + envelope (`docs/errors.md`).
-- Frontend: standalone components; HTTP through `ApiService` / feature services.
+- Frontend: React function components and HTTP through the shared API client.
 - Subscriptions: `takeUntilDestroyed`.
 - Tests: pytest (backend), follow existing test layout under `tests/`.
-- Lint: `ruff` for Python; `tsc --noEmit` for Angular.
+- Lint: `ruff` for Python; `tsc --noEmit` for React.
 - Feature workflow: StartTask → MakePlan → approve → ImplementPlan → ReviewCode → TestCode → Handoff.

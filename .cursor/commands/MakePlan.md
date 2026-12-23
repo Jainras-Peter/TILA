@@ -8,7 +8,7 @@ This command is strictly READ-ONLY.
 
 DO NOT create, modify, delete, rename, refactor, format, or configure files.
 
-Purpose: understand the system and produce an implementable plan using existing TILA patterns (Python/FastAPI + Angular).
+Purpose: understand the system and produce an implementable plan using existing TILA patterns (Python/FastAPI + React).
 
 ---
 
@@ -37,7 +37,7 @@ Search for similar routes, services, components, schemas, tests. Prefer existing
 
 Only include layers that exist for this task:
 
-Frontend: component → feature service → ApiService → HTTP  
+Frontend: React component → feature API module → shared API client → FastAPI
 Backend: route → middleware → controller → service → repository / gateway → response
 
 ## 5–9. Logic, files, pattern, impact, risks

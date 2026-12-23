@@ -30,7 +30,7 @@ Use a small set of size/weight roles (e.g. display, title, body, caption) via Ta
 
 ## Motion
 
-Use motion sparingly for presence (page enter, chat message appear). Prefer CSS/Angular animations already in the project over new libraries.
+Use motion sparingly for presence (page enter, chat message appear). Prefer CSS animations already in the project over new libraries.
 
 ## Brand test
 

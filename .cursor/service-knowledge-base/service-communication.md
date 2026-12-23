@@ -2,8 +2,8 @@
 
 ## Browser ↔ API
 
-- Angular calls `/api/v1/*` (and optionally `/llm` for gateway diagnostics).
-- Dev: `proxy.conf.json` forwards `/api` and `/llm` to `http://localhost:8000`.
+- React calls `/api/v1/*` (and optionally `/llm` for gateway diagnostics).
+- Dev: Vite forwards `/api` and `/llm` to `http://localhost:8000`.
 - Prod: same-origin or configured API host via environment.
 
 ## Internal backend

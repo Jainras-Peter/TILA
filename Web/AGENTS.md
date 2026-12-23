@@ -1,28 +1,11 @@
 # TILA Frontend (agent)
 
-Takes precedence for files under `Web/`. Root rules: [../AGENTS.md](../AGENTS.md).
+Takes precedence for files under `Web/`. See the [root rules](../AGENTS.md).
 
-## Read first
+Read [frontend.md](../docs/frontend.md) and [design.md](../docs/design.md). The landing page and dashboard are the live UI references.
 
-1. [../docs/frontend.md](../docs/frontend.md)
-2. [../docs/design.md](../docs/design.md) before UI changes
-3. Landing + navbar under `src/app/features/landing` and `src/app/layout/navbar` as the best live UI patterns
-
-## Rules
-
-- Standalone components only
-- HTTP via `ApiService` / feature services — not raw `HttpClient` in templates/components
-- Models in `core/models`
-- `takeUntilDestroyed` for subscriptions
-- Dev proxy: `proxy.conf.json` (`/api`, `/llm` → `:8000`)
-
-## Scaffold reality
-
-Most feature folders are `.gitkeep` placeholders. Landing page is the working reference. Follow its structure when adding pages.
-
-## Commands
-
-```bash
-npm start -- --proxy-config proxy.conf.json
-# or from repo root: npm run dev:web
-```
+- Build React function components and keep feature code in `src/app/features/`.
+- Route API calls through `core/services/api.ts`. Keep auth and session handling in `core/auth/`.
+- Use existing Tailwind tokens and feature styles.
+- Vite serves the frontend on port 4200 and proxies `/api` and `/llm` to port 8000.
+- Run `npm run check`, `npm test`, and `npm run build` from `Web/` to verify frontend changes.

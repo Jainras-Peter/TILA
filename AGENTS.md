@@ -3,7 +3,7 @@
 Canonical docs — read before working in the relevant area:
 
 - [docs/vision.md](docs/vision.md) — product purpose and hard boundaries
-- [docs/architecture.md](docs/architecture.md) — Angular + FastAPI + Mongo + RAG
+- [docs/architecture.md](docs/architecture.md) — React + FastAPI + Mongo + RAG
 - [docs/backend.md](docs/backend.md) — layering; **read before adding an endpoint**
 - [docs/frontend.md](docs/frontend.md) — SPA structure and data flow
 - [docs/persistence.md](docs/persistence.md) — Mongo naming and repository rules
@@ -20,7 +20,7 @@ Canonical docs — read before working in the relevant area:
 | Path | Role |
 |------|------|
 | `API/` | FastAPI API, AI gateway, workers |
-| `Web/` | Angular SPA |
+| `Web/` | React SPA |
 | `docs/` | Canonical product/tech docs + brain |
 | `.cursor/` | Agent pointers, rules, commands, hooks |
 | `.agents/skills/` | Reusable implementation skills |
@@ -39,7 +39,7 @@ Forbidden:
 - New LLM clients outside `app/ai/gateway`
 - Extending `app/ai/llm/*` or `app/factories/llm_factory.py` (legacy overlap; see gaps)
 - `os.getenv` outside central config (see [docs/config.md](docs/config.md))
-- Frontend components using raw `HttpClient` / `fetch`
+- Frontend components using raw `fetch`
 - Raw hex colours / one-off type sizes when tokens exist in [docs/design.md](docs/design.md)
 
 ## Config
@@ -64,7 +64,7 @@ Raise typed exceptions from `app/core/exceptions.py`. Map to the envelope in [do
 
 ## Frontend data
 
-Data flows through feature `*-feature.service.ts` and `core/services/api.service.ts`. Standalone components only. See [docs/frontend.md](docs/frontend.md).
+Data flows through feature API modules and `core/services/api.ts`. See [docs/frontend.md](docs/frontend.md).
 
 ## Dev commands
 
@@ -72,7 +72,7 @@ From repo root (`TILA/`):
 
 ```bash
 npm run setup    # once
-npm run dev      # API :8000 + Angular :4200
+npm run dev      # API :8000 + React :4200
 npm run check    # ruff + tsc
 ```
 

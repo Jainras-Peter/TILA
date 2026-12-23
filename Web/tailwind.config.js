@@ -1,7 +1,8 @@
 /** @type {import('tailwindcss').Config} */
 module.exports = {
   content: [
-    "./src/**/*.{html,ts}",
+    "./index.html",
+    "./src/**/*.{ts,tsx}",
   ],
   theme: {
     extend: {
@@ -18,6 +19,9 @@ module.exports = {
           app: '#F4F5FB',
           brand: '#4A51D4',
           brandSoft: '#EEF0FF',
+          brandHover: '#3f45b8',
+          brandLight: '#6B73E8',
+          insight: '#F3EEFF',
         }
       },
       backgroundImage: {

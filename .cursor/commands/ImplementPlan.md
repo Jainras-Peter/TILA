@@ -19,7 +19,7 @@ Re-open relevant files. Confirm the pattern still applies. Do not implement from
 ## 3. Follow TILA Patterns
 
 - Backend: router → controller → service → repository; LLM via gateway
-- Frontend: standalone + feature service + ApiService
+- Frontend: React components and feature API modules using the shared API client
 - Naming/persistence/errors per `docs/`
 - Do not introduce a new pattern when an existing one fits
 

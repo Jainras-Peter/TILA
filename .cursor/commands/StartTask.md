@@ -29,7 +29,7 @@ Feature slug from the user (e.g. `auth-login`, `notebook-crud`). If missing, ask
    - Relevant gaps
    - Layers likely involved (frontend / backend / Mongo / AI gateway / workers / config)
    - Collections, APIs, or UI modules likely involved
-   - Locked constraints that apply (router → controller → service → repository; gateway for LLM; ApiService for HTTP; camelCase / SCREAMING_SNAKE; `userId` scope)
+   - Locked constraints that apply (router → controller → service → repository; gateway for LLM; shared API client for frontend HTTP; camelCase / SCREAMING_SNAKE; `userId` scope)
 5. Recommended next command: `/MakePlan`
 
 ## Rules

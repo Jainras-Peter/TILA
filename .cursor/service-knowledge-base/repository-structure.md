@@ -24,7 +24,7 @@ TILA/
 │   └── .python-version
 └── Web/
     ├── src/app/{core,features,layout,shared}/
-    ├── proxy.conf.json
+    ├── vite.config.ts
     └── package.json
 ```
 

@@ -1,6 +1,6 @@
 # Agent notes
 
-TILA is a modular Angular + FastAPI learning platform. Read these before changing data access or boundaries:
+TILA is a modular React + FastAPI learning platform. Read these before changing data access or boundaries:
 
 1. [docs/vision.md](../docs/vision.md)
 2. [docs/architecture.md](../docs/architecture.md)

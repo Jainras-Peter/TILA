@@ -51,7 +51,7 @@ env/
 /uploads/
 /storage/
 
-# Node / Angular (for root gitignore)
+# Node frontend
 node_modules/
 dist/
 .angular/

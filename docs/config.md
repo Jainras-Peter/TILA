@@ -30,4 +30,4 @@ Copy `API/.env.example` → `.env`. Never commit `.env`.
 
 ## Frontend
 
-`src/environments/environment*.ts` — `apiBaseUrl: '/api/v1'`. Dev proxy: `proxy.conf.json` → API `:8000`. Auth uses credentialed cookies + CSRF header; no bearer token storage in `localStorage`.
+`Web/src/app/core/services/api.ts` uses `/api/v1`. Vite proxies `/api` and `/llm` to FastAPI on port 8000. Auth uses credentialed cookies + CSRF header; no bearer token storage in `localStorage`.

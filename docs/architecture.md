@@ -4,7 +4,7 @@
 
 ```mermaid
 flowchart TD
-    Client["Frontend Angular"] <-->|REST /api/v1| API["Backend FastAPI"]
+    Client["Frontend React"] <-->|REST /api/v1| API["Backend FastAPI"]
     API --> Controllers["Controllers"]
     Controllers --> Services["Domain services"]
     Services --> Gateway["LLM Gateway app/ai/gateway"]
@@ -19,12 +19,12 @@ flowchart TD
 
 | Layer | Choice |
 |-------|--------|
-| Frontend | Angular 18 standalone, Tailwind, TypeScript |
+| Frontend | React, TypeScript, Vite, Tailwind |
 | Backend | Python 3.12, FastAPI, uvicorn |
 | App DB | MongoDB (Motor) |
 | Vector | Chroma / FAISS (via factories; not wired yet) |
 | LLM | `app/ai/gateway` with main + fallback providers |
-| Dev runner | `npm run dev` (concurrently: uvicorn + ng serve) |
+| Dev runner | `npm run dev` (concurrently: uvicorn + Vite) |
 
 ## Backend request flow
 
@@ -82,4 +82,4 @@ Forbidden:
 | Process | Port |
 |---------|------|
 | API | 8000 |
-| Angular | 4200 (proxies `/api` and `/llm` to 8000) |
+| React | 4200 (proxies `/api` and `/llm` to 8000) |

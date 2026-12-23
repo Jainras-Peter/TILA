@@ -5,7 +5,7 @@
 | Command | Effect |
 |---------|--------|
 | `npm run setup` | Create Python 3.12 venv + install deps; npm install frontend |
-| `npm run dev` | uvicorn :8000 + Angular :4200 (proxy `/api`, `/llm`) |
+| `npm run dev` | uvicorn :8000 + React :4200 (proxy `/api`, `/llm`) |
 | `make dev` | Same as `npm run dev` |
 
 Python pin: `API/.python-version` → `3.12`.

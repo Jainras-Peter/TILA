@@ -5,9 +5,9 @@ Canonical documentation for agents and humans. Read [AGENTS.md](../AGENTS.md) fi
 | Doc | When to read |
 |-----|----------------|
 | [vision.md](vision.md) | Product purpose and hard boundaries |
-| [architecture.md](architecture.md) | System shape: Angular + FastAPI + Mongo + RAG |
+| [architecture.md](architecture.md) | System shape: React + FastAPI + Mongo + RAG |
 | [backend.md](backend.md) | Layering and "add an endpoint" recipe |
-| [frontend.md](frontend.md) | Angular structure and "add a feature" recipe |
+| [frontend.md](frontend.md) | React structure and "add a feature" recipe |
 | [persistence.md](persistence.md) | Mongo naming, repositories, ownership |
 | [collections/README.md](collections/README.md) | Collection fields and indexes |
 | [ai.md](ai.md) | LLM gateway, RAG, document processing |

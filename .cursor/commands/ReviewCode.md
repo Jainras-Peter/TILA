@@ -12,7 +12,7 @@ Check evidence against:
 
 - Backend layering: router → controller → service → repository (no Mongo outside repositories)
 - LLM only via `app/ai/gateway`
-- Frontend HTTP only via `ApiService` / feature services
+- Frontend HTTP only via the shared API client and feature API modules
 - Naming: collections/fields `camelCase`; closed-set values `SCREAMING_SNAKE`
 - User data scoped by `userId`
 - Errors: typed exceptions + envelope per `docs/errors.md`
@@ -27,7 +27,7 @@ Look for evidence-based issues, including:
 - Missing ownership filters on reads/writes
 - Wrong or missing error envelopes
 - FE subscription leaks (prefer `takeUntilDestroyed`)
-- Bypassing repository / gateway / ApiService
+- Bypassing repository, gateway, or shared API client
 - Contract drift (FE/BE field or enum mismatch)
 - Unhandled edge cases from the plan
 
@@ -37,7 +37,7 @@ Logic bugs, missing conditions, duplicated logic, unintended changes, gaps vs th
 
 ## 5. Frontend / Backend specifics
 
-Only apply checks that match the changed stack (RxJS cleanup, FastAPI validation, Angular standalone patterns, pytest layout, etc.).
+Only apply checks that match the changed stack (React effect cleanup, FastAPI validation, React route guards, pytest layout, etc.).
 
 ## 6. Suggested Improvements
 
