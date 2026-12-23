@@ -10,7 +10,7 @@
 
 **Spec:** [plan.md](plan.md), Phase 2.
 
-**Status:** awaiting approval.
+**Status:** built except the OCR engine (Task 4 stop point). Not committed.
 
 ## Global Constraints
 

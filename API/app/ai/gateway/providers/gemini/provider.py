@@ -1,3 +1,4 @@
+import base64
 import time
 import json
 import asyncio
@@ -46,6 +47,11 @@ class GeminiProvider(LLMProvider):
                 "role": "user",
                 "parts": [{"text": request.prompt}]
             })
+
+        contents[0]["parts"] += [
+            {"inline_data": {"mime_type": media_type, "data": base64.b64encode(data).decode()}}
+            for media_type, data in request.images
+        ]
 
         payload = {
             "contents": contents,

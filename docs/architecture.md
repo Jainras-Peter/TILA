@@ -22,7 +22,7 @@ flowchart TD
 | Frontend | React, TypeScript, Vite, Tailwind |
 | Backend | Python 3.12, FastAPI, uvicorn |
 | App DB | MongoDB (Motor) |
-| Vector | Chroma / FAISS (via factories; not wired yet) |
+| Vector | MongoDB Atlas Vector Search on `documentChunks` |
 | LLM | `app/ai/gateway` with main + fallback providers |
 | Dev runner | `npm run dev` (Turbo terminal UI for uvicorn and Vite) |
 

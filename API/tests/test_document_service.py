@@ -5,7 +5,12 @@ from unittest.mock import AsyncMock
 import pytest
 from pymongo.errors import WriteError
 
-from app.core.exceptions import InvalidUpload, NotebookNotFound
+from app.core.exceptions import (
+    DocumentNotFound,
+    DocumentNotRetryable,
+    InvalidUpload,
+    NotebookNotFound,
+)
 from app.services import document_service
 
 
@@ -73,3 +78,65 @@ async def test_notebook_ownership_checked_before_file_read(monkeypatch):
         await document_service.upload("other", "physics", "lecture.txt", source)
 
     require.assert_awaited_once_with("other", "physics")
+
+
+@pytest.fixture
+def stored(tmp_path, monkeypatch):
+    original = tmp_path / ("a" * 32)
+    original.write_bytes(b"note")
+    fake = SimpleNamespace(
+        original=original,
+        find=AsyncMock(return_value={"_id": "doc", "status": "FAILED", "storageKey": "a" * 32}),
+        reset=AsyncMock(return_value=True),
+        remove=AsyncMock(),
+        chunks=AsyncMock(),
+    )
+    monkeypatch.setattr(document_service.notebook_service, "require_owned", AsyncMock())
+    monkeypatch.setattr(document_service.document_repository, "find_owned", fake.find)
+    monkeypatch.setattr(document_service.document_repository, "reset_failed", fake.reset)
+    monkeypatch.setattr(document_service.document_repository, "delete_owned", fake.remove)
+    monkeypatch.setattr(document_service.chunk_repository, "delete_for_document", fake.chunks)
+    monkeypatch.setattr(
+        document_service, "get_settings", lambda: SimpleNamespace(upload_storage_dir=tmp_path)
+    )
+    return fake
+
+
+@pytest.mark.parametrize("action", ["retry", "delete"])
+async def test_other_users_cannot_change_a_note(stored, monkeypatch, action):
+    monkeypatch.setattr(
+        document_service.notebook_service, "require_owned",
+        AsyncMock(side_effect=NotebookNotFound()),
+    )
+    with pytest.raises(NotebookNotFound):
+        await getattr(document_service, action)("other", "physics", "doc")
+    stored.reset.assert_not_awaited()
+    stored.remove.assert_not_awaited()
+    assert stored.original.exists()
+
+
+async def test_retry_requeues_a_failed_note(stored):
+    await document_service.retry("owner", "physics", "doc")
+    stored.reset.assert_awaited_once_with("owner", "physics", "doc")
+
+
+async def test_retry_refuses_a_note_that_did_not_fail(stored):
+    stored.reset.return_value = False
+    with pytest.raises(DocumentNotRetryable):
+        await document_service.retry("owner", "physics", "doc")
+
+
+async def test_delete_removes_row_chunks_and_original(stored):
+    order = []
+    stored.remove.side_effect = lambda *args: order.append("row")
+    stored.chunks.side_effect = lambda *args: order.append("chunks")
+    await document_service.delete("owner", "physics", "doc")
+    assert order == ["row", "chunks"]
+    assert not stored.original.exists()
+
+
+async def test_delete_unknown_note(stored):
+    stored.find.return_value = None
+    with pytest.raises(DocumentNotFound):
+        await document_service.delete("owner", "physics", "doc")
+    stored.remove.assert_not_awaited()

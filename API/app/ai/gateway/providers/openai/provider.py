@@ -27,6 +27,10 @@ class OpenAIProvider(LLMProvider):
         return "openai"
 
     async def generate(self, request: LLMRequest) -> LLMResponse:
+        if request.images:  # permanent, so the gateway moves to the fallback
+            raise LLMProviderAPIError(
+                self.provider_name, "Image input is not supported.", status_code=400
+            )
         api_key = gateway_config.OPENAI_API_KEY
         if not api_key:
             raise LLMProviderAPIError(self.provider_name, "OPENAI_API_KEY is not configured.", status_code=401)

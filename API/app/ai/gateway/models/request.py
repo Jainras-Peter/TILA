@@ -12,6 +12,7 @@ class LLMRequest:
     model: Optional[str] = None
     timeout: Optional[float] = None
     extra_params: Optional[Dict[str, Any]] = field(default_factory=dict)
+    images: list[tuple[str, bytes]] = field(default_factory=list)  # (media type, bytes)
 
     def model_copy(self) -> "LLMRequest":
         return LLMRequest(
@@ -21,5 +22,6 @@ class LLMRequest:
             max_tokens=self.max_tokens,
             model=self.model,
             timeout=self.timeout,
-            extra_params=self.extra_params.copy() if self.extra_params else {}
+            extra_params=self.extra_params.copy() if self.extra_params else {},
+            images=list(self.images),
         )

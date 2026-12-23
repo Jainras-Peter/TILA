@@ -4,4 +4,6 @@ export interface NotebookDocument {
   sizeBytes: number;
   createdAt: string;
   status: 'UPLOADED' | 'PROCESSING' | 'READY' | 'FAILED';
+  failureReason: string | null;
+  unreadablePages: number[];
 }

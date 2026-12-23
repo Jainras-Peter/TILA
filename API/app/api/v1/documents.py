@@ -19,3 +19,13 @@ async def upload_document(notebook_id: str, file: Annotated[UploadFile, File()],
 @router.get("/{document_id}/original")
 async def download_document(notebook_id: str, document_id: str, user: ActiveUser):
     return await document_controller.download_document(str(user.id), notebook_id, document_id)
+
+
+@router.post("/{document_id}/retry", response_model=DocumentSummary)
+async def retry_document(notebook_id: str, document_id: str, user: ActiveUser):
+    return await document_controller.retry_document(str(user.id), notebook_id, document_id)
+
+
+@router.delete("/{document_id}", status_code=204)
+async def delete_document(notebook_id: str, document_id: str, user: ActiveUser):
+    await document_controller.delete_document(str(user.id), notebook_id, document_id)

@@ -6,13 +6,17 @@ Document ingestion and embedding are expensive. Architecture supports workers un
 
 ```text
 Upload document
-  → Create document record (status UPLOADING/PROCESSING)
+  → Create document record (status UPLOADED)
   → Enqueue job
   → Worker: extract → chunk → embed → vector store
   → Update document status READY or FAILED
 ```
 
-## Contract (when implementing)
+## Current worker
+
+`app/workers/document_worker.py` runs inside the API process. The `documents` row is the queue: it is claimed with a five-minute lease and given three attempts.
+
+## Contract
 
 | Item | Rule |
 |------|------|

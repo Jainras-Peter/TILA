@@ -10,3 +10,5 @@ class DocumentSummary(BaseModel):
     sizeBytes: int
     createdAt: datetime
     status: Literal["UPLOADED", "PROCESSING", "READY", "FAILED"]
+    failureReason: str | None = None
+    unreadablePages: list[int] = []

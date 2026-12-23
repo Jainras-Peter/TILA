@@ -29,7 +29,7 @@ Document indexes in [collections/README.md](collections/README.md). Prefer compo
 
 ## Vector data
 
-Embeddings live in the vector store abstraction (`app/ai/vectorstores`), not as the system of record for documents. Chunk metadata may live in Mongo (`documentChunks`); vectors live in Chroma/FAISS/etc.
+Passage text and embeddings live together in `documentChunks` and are searched with Atlas Vector Search. Originals on private disk remain the source; chunks can be rebuilt from them.
 
 ## Migrations
 

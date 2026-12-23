@@ -35,8 +35,20 @@ export function uploadDocument(id: string, file: File, onProgress: (percent: num
   return apiUpload<NotebookDocument>(documentsPath(id), data, onProgress);
 }
 
+function documentPath(notebookId: string, documentId: string) {
+  return `${documentsPath(notebookId)}/${encodeURIComponent(documentId)}`;
+}
+
+export async function retryDocument(notebookId: string, documentId: string): Promise<NotebookDocument> {
+  return (await apiRequest(`${documentPath(notebookId, documentId)}/retry`, { method: 'POST' })).json();
+}
+
+export async function deleteDocument(notebookId: string, documentId: string) {
+  await apiRequest(documentPath(notebookId, documentId), { method: 'DELETE' });
+}
+
 export function originalUrl(notebookId: string, documentId: string) {
-  return apiUrl(`${documentsPath(notebookId)}/${encodeURIComponent(documentId)}/original`);
+  return apiUrl(`${documentPath(notebookId, documentId)}/original`);
 }
 
 export function fileCount(count: number) {

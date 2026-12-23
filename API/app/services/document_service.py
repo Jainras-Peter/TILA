@@ -8,8 +8,13 @@ from uuid import uuid4
 from pymongo.errors import WriteError
 
 from app.core.config import get_settings
-from app.core.exceptions import DocumentNotFound, InvalidUpload, StorageUnavailable
-from app.repositories import document_repository
+from app.core.exceptions import (
+    DocumentNotFound,
+    DocumentNotRetryable,
+    InvalidUpload,
+    StorageUnavailable,
+)
+from app.repositories import chunk_repository, document_repository
 from app.services import notebook_service
 from app.storage.local import BLOCK_BYTES, LocalStorage
 
@@ -98,12 +103,36 @@ async def upload(user_id: str, notebook_id: str, name: str, source: BinaryIO) ->
 
 
 async def locate_original(user_id: str, notebook_id: str, document_id: str) -> tuple[Path, dict]:
-    await notebook_service.require_owned(user_id, notebook_id)
-    document = await document_repository.find_owned(user_id, notebook_id, document_id)
-    if document is None:
-        raise DocumentNotFound()
+    document = await _require_document(user_id, notebook_id, document_id)
     storage = LocalStorage(get_settings().upload_storage_dir)
     path = storage.path(document["storageKey"])
     if not await asyncio.to_thread(path.is_file):
         raise DocumentNotFound()
     return path, document
+
+
+async def _require_document(user_id: str, notebook_id: str, document_id: str) -> dict:
+    await notebook_service.require_owned(user_id, notebook_id)
+    document = await document_repository.find_owned(user_id, notebook_id, document_id)
+    if document is None:
+        raise DocumentNotFound()
+    return document
+
+
+async def retry(user_id: str, notebook_id: str, document_id: str) -> dict:
+    await _require_document(user_id, notebook_id, document_id)
+    if not await document_repository.reset_failed(user_id, notebook_id, document_id):
+        raise DocumentNotRetryable()
+    return await _require_document(user_id, notebook_id, document_id)
+
+
+async def delete(user_id: str, notebook_id: str, document_id: str) -> None:
+    document = await _require_document(user_id, notebook_id, document_id)
+    # Row first: a running worker then fails to finish and removes anything it wrote.
+    await document_repository.delete_owned(user_id, notebook_id, document_id)
+    await chunk_repository.delete_for_document(user_id, document_id)
+    storage = LocalStorage(get_settings().upload_storage_dir)
+    try:
+        await asyncio.to_thread(storage.delete, document["storageKey"])
+    except OSError as error:
+        raise StorageUnavailable() from error
