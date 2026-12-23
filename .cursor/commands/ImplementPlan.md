@@ -50,4 +50,4 @@ If a missing file/change is truly required: keep it minimal, mention it in the f
 
 ## Final Rule
 
-Implement the approved plan only. Afterward, suggest `/ReviewCode`, then `/TestCode`, then `/Handoff` to record memory.
+Implement the approved plan only. Afterward, suggest `/ReviewCode`, then `/TestCode`, then `/handoff` to write the report and update task history.

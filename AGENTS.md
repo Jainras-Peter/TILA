@@ -84,7 +84,9 @@ npm run check    # ruff + tsc
 4. `/ImplementPlan` — implement only the approved plan; emit implementation report
 5. `/ReviewCode` — pre-PR architecture and bug review
 6. `/TestCode` — edge-case test matrix and test report
-7. `/Handoff` — append task-history, update roadmap/gaps/ADRs as needed
+7. `/handoff` — write an implementation report and append task history, updating the roadmap, gaps, and ADRs as needed
+
+Use `/refer-doc` to resume from an earlier handoff or get a read-only overview and next steps. In Codex, invoke the same workflows with `$handoff` and `$refer-doc`. [Usage and output locations](docs/README.md#handoff-and-reference).
 
 ## Module-level AGENTS.md
 

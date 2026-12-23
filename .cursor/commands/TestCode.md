@@ -58,4 +58,4 @@ When automated coverage cannot prove a case (UI flows, external services, LLM):
 
 ## Final Rule
 
-After the report, suggest `/Handoff` to persist results in task-history. If verdict is FAIL, list the smallest fixes before re-running `/TestCode`.
+After the report, suggest `/handoff` to persist results in the implementation report and task history. If verdict is FAIL, list the smallest fixes before re-running `/TestCode`.

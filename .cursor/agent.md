@@ -25,4 +25,4 @@ Memory of prior work: [docs/brain/README.md](../docs/brain/README.md).
 4. `/ImplementPlan` — implement only the approved plan; emit implementation report
 5. `/ReviewCode` — pre-PR architecture and bug review
 6. `/TestCode` — edge-case test matrix and test report
-7. `/Handoff` — append task-history, update roadmap/gaps/ADRs as needed
+7. `/handoff` — write the implementation report and update task history, roadmap, gaps, and ADRs as needed

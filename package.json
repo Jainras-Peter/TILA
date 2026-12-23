@@ -6,7 +6,7 @@
     "setup": "npm run setup:api && npm run setup:web",
     "setup:api": "cd API && python3.12 -m venv venv && venv/bin/pip install -U pip && venv/bin/pip install -e '.[dev]'",
     "setup:web": "cd Web && npm ci",
-    "dev": "node scripts/dev-preflight.mjs && concurrently -k -n api,web -c blue,magenta \"npm:dev:api\" \"npm:dev:web\"",
+    "dev": "node scripts/dev-preflight.mjs && turbo run dev:api dev:web --env-mode=loose",
     "dev:api": "cd API && venv/bin/uvicorn app.main:app --reload --host 0.0.0.0 --port 8000",
     "dev:web": "npm --prefix Web start",
     "test": "npm run test:api && npm run test:web",
@@ -16,9 +16,10 @@
     "check": "npm run lint && npm --prefix Web run check"
   },
   "devDependencies": {
-    "concurrently": "^9.1.2"
+    "turbo": "2.11.10"
   },
   "engines": {
     "node": ">=18"
-  }
+  },
+  "packageManager": "npm@10.9.4"
 }

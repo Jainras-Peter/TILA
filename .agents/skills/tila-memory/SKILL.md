@@ -11,7 +11,9 @@ description: Read and append TILA docs/brain task-history, roadmap, gaps, and AD
 2. Read `docs/brain/task-history/<slug>.md` if present.
 3. Prefer `/StartTask <slug>` to create from `_TEMPLATE.md` when missing.
 
-## After work (`/Handoff`)
+## After work
+
+For a requested handoff, follow the [handoff skill](../handoff/SKILL.md) to write the implementation report as well as the brain entry.
 
 Append a dated section to the task-history file:
 

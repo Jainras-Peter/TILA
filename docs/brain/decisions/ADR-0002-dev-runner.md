@@ -1,6 +1,6 @@
 # ADR-0002: One-command local dev via npm + concurrently
 
-- **Status:** Accepted
+- **Status:** Superseded by [ADR-0004](ADR-0004-turbo-dev-terminal.md)
 - **Date:** 2026-11-15
 
 ## Context

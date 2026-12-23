@@ -2,7 +2,9 @@
 
 TILA uses React, TypeScript, Vite, and Tailwind CSS.
 
-From the repository root, run `npm run setup:web` to install the frontend from its lockfile. Run `npm run dev` to start FastAPI on port 8000 and the web app on port 4200. Use `npm run dev:web` when the API is already running.
+From the repository root, run `npm ci` to install Turbo and `npm run setup` to install both services. Run `npm run dev` to start FastAPI on port 8000 and the web app on port 4200. In the Turbo task list, use **↑** and **↓** to switch between `dev:api` and `dev:web` logs. Press **Ctrl+C** to stop both servers.
+
+Use `npm run dev:web` when the API is already running. See the [development guide](../docs/frontend.md#development-and-build) for streaming logs.
 
 From `Web/`:
 

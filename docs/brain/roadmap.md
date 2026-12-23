@@ -16,6 +16,7 @@ Status values: `not-started` | `in-progress` | `partial` | `done`
 
 ## Recent
 
+- 2026-12-23: Added an AtlasAI-style terminal for API and Web logs ([task history](task-history/turbo-dev-terminal.md)).
 - 2026-12-23: React frontend rewrite for the landing page, auth, and dashboard.
 - 2026-11-15: Auth MVP — FastAPI Users Cookie + DatabaseStrategy, Angular login/register/dashboard (`auth-login`).
 - 2026-11-15: Agent architecture + `npm run dev` runner (`agent-architecture` task).

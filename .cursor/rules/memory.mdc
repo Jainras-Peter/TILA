@@ -13,7 +13,7 @@ Before a feature task:
 After finishing (or when asked to hand off):
 1. Append an entry to the task-history file (never rewrite history).
 2. Update roadmap/gaps/ADRs if status or decisions changed.
-3. Prefer `/Handoff` (after `/ReviewCode` and `/TestCode` when implementing).
+3. Prefer `/handoff` to write the implementation report and update the brain after `/ReviewCode` and `/TestCode`.
 
 Skill: `.agents/skills/tila-memory/SKILL.md`.
 ---

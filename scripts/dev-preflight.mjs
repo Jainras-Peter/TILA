@@ -24,8 +24,8 @@ const checks = [
     message: "Frontend node_modules missing. Run: npm run setup:web",
   },
   {
-    path: join(root, "node_modules", "concurrently"),
-    message: "Root concurrently missing. Run: npm install (from TILA/)",
+    path: join(root, "node_modules", "turbo"),
+    message: "Root Turbo missing. Run: npm install (from TILA/)",
   },
 ]
 

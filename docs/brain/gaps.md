@@ -11,9 +11,8 @@
 - **Auth gaps:** no forgot/reset password, no email verification, no multi-device session UI.
 - **Workspace Cursor root:** Prefer opening `TILA/` as the Cursor folder, or symlink `TILA_Workspace/.cursor → TILA/.cursor`, so commands/rules load. If the workspace root stays `TILA_Workspace`, create/maintain that symlink.
 - **Python version:** Pin is 3.12 (`.python-version`). Host may have 3.14; RAG libs often lack 3.14 wheels.
-- **Frontend tests:** `npm run test:web` needs Chrome/Karma setup; may fail until test runner is configured.
 - **Alembic present:** `alembic.ini` exists while SoR is Mongo — clarify or remove in a later cleanup.
 
 ## Closed
 
-- (none yet beyond documenting agent architecture)
+- **Frontend test runner.** `npm run test:web` now runs the React auth API tests through Node’s test runner. All three passed during the [Turbo dev runner handoff](task-history/turbo-dev-terminal.md).

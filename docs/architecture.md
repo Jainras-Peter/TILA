@@ -24,7 +24,7 @@ flowchart TD
 | App DB | MongoDB (Motor) |
 | Vector | Chroma / FAISS (via factories; not wired yet) |
 | LLM | `app/ai/gateway` with main + fallback providers |
-| Dev runner | `npm run dev` (concurrently: uvicorn + Vite) |
+| Dev runner | `npm run dev` (Turbo terminal UI for uvicorn and Vite) |
 
 ## Backend request flow
 
