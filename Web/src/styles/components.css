@@ -1,0 +1,78 @@
+/* Shared looks. React components in shared/components apply these. */
+@layer components {
+  .btn {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-control border border-transparent px-[18px] text-label font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .btn-primary {
+    @apply bg-ink text-surface;
+  }
+
+  .btn-secondary {
+    @apply border-line-strong bg-surface text-ink;
+  }
+
+  .btn-quiet {
+    @apply px-2 text-ink;
+  }
+
+  .btn-danger {
+    @apply px-2 text-danger;
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    background-color: #000;
+  }
+
+  :is(.btn-secondary, .btn-quiet, .btn-danger):hover:not(:disabled) {
+    @apply bg-fill;
+  }
+
+  .btn-icon {
+    @apply w-11 px-0;
+  }
+
+  .card {
+    @apply rounded-card border bg-surface;
+  }
+
+  .field {
+    @apply min-h-11 w-full rounded-field border border-field bg-surface px-3 py-2.5 text-body text-ink placeholder:text-muted;
+  }
+
+  .field[aria-invalid='true'] {
+    @apply border-danger;
+  }
+
+  .field-label {
+    @apply mb-1.5 block text-label font-semibold;
+  }
+
+  .link {
+    @apply font-semibold text-accent underline underline-offset-4 hover:text-ink;
+  }
+
+  .text-action {
+    @apply inline-flex min-h-11 items-center text-label font-semibold text-accent hover:underline;
+  }
+
+  .option {
+    @apply cursor-pointer rounded-control border bg-surface text-left text-ink transition-colors hover:border-field;
+  }
+
+  .option[data-selected='true'] {
+    @apply border-accent bg-accent-soft;
+  }
+
+  .public-container {
+    @apply mx-auto w-full max-w-[1200px] px-5 md:px-10;
+  }
+
+  .public-section {
+    padding-top: clamp(4.5rem, 9vw, 8rem);
+  }
+
+  .skip-link {
+    @apply sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-20 focus:rounded-control focus:bg-ink focus:px-4 focus:py-2.5 focus:font-semibold focus:text-surface;
+  }
+}

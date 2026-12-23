@@ -11,7 +11,7 @@ From `Web/`:
 | Command | Purpose |
 |---|---|
 | `npm run check` | Type-check the frontend |
-| `npm test` | Check the authentication API client |
+| `npm test` | Check the authentication API client and saved notebook choices |
 | `npm run build` | Type-check and write the production app to `dist/` |
 | `npm run preview` | Serve the built app at port 4200 and proxy API requests to port 8000 |
 

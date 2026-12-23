@@ -1,57 +1,58 @@
 /** @type {import('tailwindcss').Config} */
 module.exports = {
-  content: [
-    "./index.html",
-    "./src/**/*.{ts,tsx}",
-  ],
+  content: ['./index.html', './src/**/*.{ts,tsx}'],
   theme: {
     extend: {
+      // Values live in src/styles/tokens.css.
       colors: {
-        tila: {
-          dark: '#0B0B14',
-          surface: '#131326',
-          card: 'rgba(23, 23, 46, 0.7)',
-          accent: '#7C3AED',
-          lightViolet: '#A855F7',
-          glow: '#6366F1',
-          cyanGlow: '#38BDF8',
-          textMuted: '#94A3B8',
-          app: '#F4F5FB',
-          brand: '#4A51D4',
-          brandSoft: '#EEF0FF',
-          brandHover: '#3f45b8',
-          brandLight: '#6B73E8',
-          insight: '#F3EEFF',
-        }
-      },
-      backgroundImage: {
-        'hero-gradient': 'radial-gradient(ellipse at 50% -20%, rgba(124, 58, 237, 0.35), rgba(11, 11, 20, 0.95))',
-        'glow-radial': 'radial-gradient(circle, rgba(168, 85, 247, 0.25) 0%, rgba(11, 11, 20, 0) 70%)',
-        'card-gradient': 'linear-gradient(135deg, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0.02) 100%)',
-        'badge-gradient': 'linear-gradient(90deg, rgba(124, 58, 237, 0.4), rgba(56, 189, 248, 0.4))',
-        'button-gradient': 'linear-gradient(90deg, #7C3AED 0%, #A855F7 100%)',
-      },
-      boxShadow: {
-        'glow-violet': '0 0 40px -10px rgba(124, 58, 237, 0.5)',
-        'glow-cyan': '0 0 40px -10px rgba(56, 189, 248, 0.5)',
-        'glass-edge': 'inset 0 1px 1px 0 rgba(255, 255, 255, 0.15)',
-      },
-      animation: {
-        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
-        'float': 'float 6s ease-in-out infinite',
-        'glow-spin': 'glowSpin 10s linear infinite',
-      },
-      keyframes: {
-        float: {
-          '0%, 100%': { transform: 'translateY(0px)' },
-          '50%': { transform: 'translateY(-12px)' },
+        paper: 'var(--color-paper)',
+        surface: 'var(--color-surface)',
+        fill: 'var(--color-fill)',
+        ink: 'var(--color-ink)',
+        muted: 'var(--color-muted)',
+        line: { DEFAULT: 'var(--color-line)', strong: 'var(--color-line-strong)' },
+        field: 'var(--color-field)',
+        accent: {
+          DEFAULT: 'var(--color-accent)',
+          soft: 'var(--color-accent-soft)',
+          ring: 'var(--color-accent-ring)',
+          light: 'var(--color-accent-light)',
         },
-        glowSpin: {
-          '0%': { transform: 'rotate(0deg)' },
-          '100%': { transform: 'rotate(360deg)' },
-        }
-      }
+        danger: {
+          DEFAULT: 'var(--color-danger)',
+          soft: 'var(--color-danger-soft)',
+          line: 'var(--color-danger-line)',
+        },
+        warning: 'var(--color-warning)',
+        subject: {
+          teal: 'var(--color-subject-teal)',
+          violet: 'var(--color-subject-violet)',
+          orange: 'var(--color-subject-orange)',
+          pink: 'var(--color-subject-pink)',
+          gold: 'var(--color-subject-gold)',
+        },
+      },
+      borderColor: { DEFAULT: 'var(--color-line)' },
+      borderRadius: { field: '6px', control: '8px', card: '10px', panel: '20px' },
+      boxShadow: {
+        float: '0 12px 32px rgb(23 24 28 / 0.12)',
+        composer: '0 4px 18px rgb(23 24 28 / 0.06)',
+        window: '0 16px 48px rgb(10 20 70 / 0.24)',
+      },
+      fontFamily: { sans: ['Geist', '"Segoe UI"', 'system-ui', 'sans-serif'] },
+      fontSize: {
+        display: ['clamp(2.625rem, 5.2vw, 4.5rem)', { lineHeight: '1.02', letterSpacing: '-0.045em' }],
+        section: ['clamp(1.875rem, 3.2vw, 2.75rem)', { lineHeight: '1.12', letterSpacing: '-0.03em' }],
+        figure: ['2.75rem', { lineHeight: '1', letterSpacing: '-0.015em' }],
+        title: ['1.75rem', { lineHeight: '1.3', letterSpacing: '-0.015em' }],
+        subtitle: ['1.25rem', { lineHeight: '1.3', letterSpacing: '-0.015em' }],
+        heading: ['1.0625rem', { lineHeight: '1.3', letterSpacing: '-0.015em' }],
+        lead: ['1.0625rem', { lineHeight: '1.6' }],
+        body: ['0.9375rem', { lineHeight: '1.6' }],
+        label: ['0.875rem', { lineHeight: '1.45' }],
+        caption: ['0.8125rem', { lineHeight: '1.5' }],
+      },
     },
   },
   plugins: [],
-}
+};

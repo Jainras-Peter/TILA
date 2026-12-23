@@ -6,13 +6,26 @@ TILA is a React and TypeScript SPA built with Vite and Tailwind CSS. The package
 
 | Area | Path under `Web/src/app/` | Role |
 |---|---|---|
-| Routes | `App.tsx` | Public routes, guest redirects, and the protected dashboard |
+| Routes | `App.tsx`, `core/paths.ts` | Public routes, guest redirects, and the protected dashboard. Link with `paths`, not typed-out URLs |
 | API client | `core/services/api.ts` | Relative API requests, credentials, CSRF, and HTTP errors |
 | Auth | `core/auth/` | FastAPI auth requests, session bootstrap, and the React auth context |
-| Features | `features/` | Landing, sign-in and registration, and the dashboard |
-| Layout | `layout/` | Public navbar and dashboard sidebar |
+| Features | `features/` | Landing, auth, dashboard, notebook, document, tutor, mock-tests, study-path, analytics, settings |
+| Layout | `layout/` | Public navbar, dashboard sidebar, and the page column |
+| Shared | `shared/` | Components, sample subjects, and small helpers used by more than one feature |
 
-Public routes are `/`, `/auth/login`, and `/auth/register`. The protected dashboard includes `/dashboard/notebooks`, `/dashboard/notebooks/new`, and `/dashboard/notebooks/:notebookId`. Recent notebooks come from the notebook API. Other dashboard widgets still use sample data.
+Public routes are `/`, `/auth/login`, and `/auth/register`. These are protected:
+
+| Route under `/dashboard` | Page | Data |
+|---|---|---|
+| `/` | Dashboard | Sample |
+| `/notebooks`, `/notebooks/new`, `/notebooks/:notebookId` | Notebooks | Notebook API |
+| `/tutor`, `/tutor/agents/new`, `/tutor/agents/:agentId`, `/tutor/skills` | AI Tutor | Sample |
+| `/mock-tests`, `/mock-tests/new`, `/mock-tests/take`, `/mock-tests/result` | Mock tests | Sample |
+| `/study-path`, `/study-path/new` | Study path | Sample |
+| `/analytics` | Analytics | Sample |
+| `/settings` | Settings | Name, email, username and sign-out are real. The rest is sample |
+
+Sample data is in one `*-data.ts` file per feature. Replace that file with an API module when the backend exists. Inside a notebook, files are real and chat answers are samples. A notebook's colour and tutors are kept in the browser by `notebook-preferences.ts` until the notebook API stores them.
 
 ## Data flow
 

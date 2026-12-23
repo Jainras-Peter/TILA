@@ -1,97 +1,110 @@
+import type { ReactNode } from 'react';
+import { ClipboardCheck } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import studyDesk from '../../../assets/images/tila-study-desk.jpg';
-import { Navbar } from '../../layout/navbar/Navbar';
-import './LandingPage.css';
+import { paths } from '../../core/paths';
+import { landingSections, Navbar } from '../../layout/navbar/Navbar';
+import { ButtonLink } from '../../shared/components/button/Button';
+import { TopicScore } from '../../shared/components/progress-bar/ProgressBar';
+import { StageList } from '../../shared/components/stage/Stage';
+import { Wordmark } from '../../shared/components/wordmark/Wordmark';
+import { HeroPreview } from './components/HeroPreview';
+import { TutorExamples } from './components/TutorExamples';
+import { TutorRoles } from './components/TutorRoles';
+import { pathStages, weakTopics } from './landing-data';
 
-const tutorRoles = [
-  {
-    title: 'Explain confusing concepts',
-    description: 'Ask about a lecture or reading. A tutor can break the idea into smaller steps and show which part of your material supports the explanation.',
-  },
-  {
-    title: 'Guide you through problems',
-    description: 'When you get stuck, ask for a hint or an example. Work through one step at a time so you can solve a similar problem on your own.',
-  },
-  {
-    title: 'Check what you remember',
-    description: 'Practice with questions drawn from your notes. Use the feedback to spot which topics you should review next.',
-  },
-];
+function PracticeTile({ title, description, children }: {
+  title: string;
+  description: string;
+  children: ReactNode;
+}) {
+  return (
+    <article className="flex min-w-0 flex-col gap-8 rounded-2xl bg-paper p-6 md:p-10">
+      <div className="space-y-2.5">
+        <h3 className="text-subtitle">{title}</h3>
+        <p className="text-muted">{description}</p>
+      </div>
+      <div className="mt-auto">{children}</div>
+    </article>
+  );
+}
 
 export function LandingPage() {
   return (
-    <div className="tila-public tila-landing">
-      <a href="#landing-main" className="landing-skip-link">Skip to content</a>
+    <>
+      <a href="#main" className="skip-link">Skip to content</a>
       <Navbar />
 
-      <main id="landing-main" tabIndex={-1}>
-        <section className="landing-container landing-hero" aria-labelledby="landing-title">
-          <div className="landing-hero__copy">
-            <h1 id="landing-title">
-              Study with <em>AI tutor agents.</em>
-            </h1>
-            <p>
-              Tila is building AI tutors that work from your lecture notes and readings.
-              Get a clearer explanation when you’re stuck, a hint when you need one,
-              and practice to see what you’ve learned.
-            </p>
-            <Link className="landing-text-link" to="#use-cases">
-              See how the tutors help <span aria-hidden="true">↓</span>
-            </Link>
-          </div>
-
-          <img
-            className="landing-hero__image"
-            src={studyDesk}
-            alt="An open notebook and pencil on a sunlit study desk"
-            width={1200}
-            height={1200}
-            fetchPriority="high"
-          />
-        </section>
-
-        <section id="use-cases" className="landing-workflow" tabIndex={-1} aria-labelledby="workflow-title">
-          <div className="landing-container">
-            <h2 id="workflow-title">How the AI tutors help you learn</h2>
-            <ul className="landing-workflow__list">
-              {tutorRoles.map(({ title, description }) => (
-                <li key={title}>
-                  <h3>{title}</h3>
-                  <p>{description}</p>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
-
-        <section id="features" className="landing-container landing-example" tabIndex={-1} aria-labelledby="example-title">
-          <div className="landing-example__copy">
-            <h2 id="example-title">See a tutor walk through a problem</h2>
-            <p>
-              In this example, the tutor connects a student’s question to the
-              course notes, then asks a follow-up to check their understanding.
-            </p>
-          </div>
-
-          <figure className="landing-notebook">
-            <figcaption className="landing-notebook__caption">
-              <span>Physics</span>
-              <span>Example tutoring session</span>
-            </figcaption>
-            <div className="landing-notebook__page">
-              <h3>Why does doubling the force double the acceleration?</h3>
-              <p>
-                Use Newton’s second law. Acceleration equals net force divided
-                by mass. If the mass stays the same, doubling the force doubles the acceleration.
+      <main id="main" tabIndex={-1} className="outline-none">
+        <section className="public-container pt-10 md:pt-20">
+          <div className="flex flex-col justify-between gap-7 lg:flex-row lg:items-end lg:gap-14">
+            <h1 className="max-w-[700px] text-display">Study with AI tutors that read your notes</h1>
+            <div className="max-w-[420px] space-y-5">
+              <p className="text-lead text-muted">
+                Add your lectures and readings. Ask when you’re stuck, get a hint before the answer, and test
+                yourself on what you’ve learned.
               </p>
-              <cite>Newton’s Second Law, Chapter 2</cite>
-              <p className="landing-notebook__follow-up">
-                <strong>Try it yourself.</strong> What happens to acceleration if you double the mass and keep the force the same?
-              </p>
+              <div className="flex flex-wrap gap-2.5">
+                <ButtonLink to={paths.register}>Create your account</ButtonLink>
+                <ButtonLink to="#how" variant="secondary">See how it helps</ButtonLink>
+              </div>
             </div>
-          </figure>
+          </div>
+          <div className="mt-9 md:mt-16"><HeroPreview /></div>
+        </section>
+
+        <section id="how" className="public-container public-section">
+          <h2 className="mb-11 max-w-[18ch] text-section">Help that fits where you’re stuck</h2>
+          <TutorRoles />
+        </section>
+
+        <section id="practice" className="public-container public-section">
+          <h2 className="mb-11 max-w-[18ch] text-section">From your first lecture to the exam</h2>
+          <div className="grid gap-6 lg:grid-cols-2">
+            <PracticeTile
+              title="Follow a study path"
+              description="Turn a notebook into stages. Pass the mock test to open the next one."
+            >
+              <StageList stages={pathStages} />
+            </PracticeTile>
+            <PracticeTile
+              title="See what to go over"
+              description="Every mock test shows the topics that cost you marks. Make the next test on those."
+            >
+              {weakTopics.map((score) => <TopicScore key={score.topic} {...score} />)}
+              <div className="card mt-3 flex items-center gap-3.5 p-4">
+                <ClipboardCheck size={24} />
+                <p>
+                  <strong className="block">A test on your weakest topics</strong>
+                  <span className="text-label text-muted">15 questions, 20 minutes</span>
+                </p>
+              </div>
+            </PracticeTile>
+          </div>
+        </section>
+
+        <section id="tutors" className="public-container public-section">
+          <TutorExamples />
+        </section>
+
+        <section className="public-container public-section">
+          <div className="flex flex-wrap items-center justify-between gap-x-12 gap-y-7 rounded-panel bg-ink p-8 text-surface md:p-16">
+            <div className="space-y-3">
+              <h2 className="text-section">Open your first notebook</h2>
+              <p className="text-lead text-line-strong">Bring PDFs, text files, or photos of handwritten pages.</p>
+            </div>
+            <ButtonLink to={paths.register} variant="secondary">Create your account</ButtonLink>
+          </div>
         </section>
       </main>
-    </div>
+
+      <footer className="public-container flex flex-wrap items-center justify-between gap-x-7 gap-y-2 py-10">
+        <Wordmark />
+        <nav aria-label="Footer" className="flex flex-wrap gap-x-7">
+          {[...landingSections, { label: 'Log in', to: paths.login }].map(({ label, to }) => (
+            <Link key={to} to={to} className="inline-flex min-h-11 items-center font-medium hover:text-accent">{label}</Link>
+          ))}
+        </nav>
+      </footer>
+    </>
   );
 }

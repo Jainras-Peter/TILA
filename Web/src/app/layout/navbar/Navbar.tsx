@@ -1,67 +1,37 @@
-import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../core/auth/AuthProvider';
+import { paths } from '../../core/paths';
+import { ButtonLink } from '../../shared/components/button/Button';
 import { Wordmark } from '../../shared/components/wordmark/Wordmark';
-import './Navbar.css';
+
+export const landingSections = [
+  { label: 'How it helps', to: '#how' },
+  { label: 'Practice', to: '#practice' },
+  { label: 'Your tutors', to: '#tutors' },
+];
 
 export function Navbar() {
   const { ready, user } = useAuth();
-  const [menuOpen, setMenuOpen] = useState(false);
-  const menuButton = useRef<HTMLButtonElement>(null);
-
-  function closeMenu() {
-    setMenuOpen(false);
-  }
 
   return (
-    <header
-      className="landing-header"
-      onKeyDown={(event) => {
-        if (event.key === 'Escape' && menuOpen) {
-          closeMenu();
-          menuButton.current?.focus();
-        }
-      }}
-    >
-      <div className="landing-container landing-header__inner">
-        <Wordmark onClick={closeMenu} />
-
-        <button
-          ref={menuButton}
-          type="button"
-          className="landing-menu-toggle"
-          aria-expanded={menuOpen}
-          aria-controls="landing-navigation"
-          onClick={() => setMenuOpen(!menuOpen)}
-        >
-          {menuOpen ? 'Close' : 'Menu'}
-          <span className="landing-menu-toggle__icon" aria-hidden="true" />
-        </button>
-
-        <nav
-          id="landing-navigation"
-          className="landing-navigation"
-          aria-label="Main navigation"
-          data-open={menuOpen}
-        >
-          <div className="landing-navigation__sections">
-            <Link to="#use-cases" onClick={closeMenu}>How it works</Link>
-            <Link to="#features" onClick={closeMenu}>Tutor example</Link>
-          </div>
-
-          <div className="landing-navigation__account" aria-busy={!ready}>
-            {ready && (user ? (
-              <Link to="/dashboard" className="landing-account-link" onClick={closeMenu}>Dashboard</Link>
-            ) : (
-              <>
-                <Link to="/auth/login" onClick={closeMenu}>Log in</Link>
-                <Link to="/auth/register" className="landing-account-link" onClick={closeMenu}>
-                  Create account
-                </Link>
-              </>
-            ))}
-          </div>
+    <header className="public-container flex items-center justify-between gap-7 py-3.5">
+      <Wordmark />
+      <div className="flex min-h-11 items-center gap-7">
+        <nav aria-label="Main" className="hidden gap-7 md:flex">
+          {landingSections.map(({ label, to }) => (
+            <Link key={to} to={to} className="font-medium hover:text-accent">{label}</Link>
+          ))}
         </nav>
+        <div className="flex gap-2.5" aria-busy={!ready}>
+          {ready && (user ? (
+            <ButtonLink to={paths.dashboard}>Dashboard</ButtonLink>
+          ) : (
+            <>
+              <ButtonLink to={paths.login} variant="secondary">Log in</ButtonLink>
+              <ButtonLink to={paths.register}>Sign up</ButtonLink>
+            </>
+          ))}
+        </div>
       </div>
     </header>
   );

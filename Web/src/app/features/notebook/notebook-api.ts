@@ -3,11 +3,6 @@ import type { NotebookDetail, NotebookSummary } from '../../core/models/notebook
 import { apiRequest, apiUpload, apiUrl } from '../../core/services/api';
 
 const notebooks = '/notebooks';
-export const notebookListPath = '/dashboard/notebooks';
-
-export function notebookPath(id: string) {
-  return `${notebookListPath}/${encodeURIComponent(id)}`;
-}
 
 export async function listNotebooks(signal: AbortSignal): Promise<NotebookSummary[]> {
   return (await apiRequest(notebooks, { signal })).json();
@@ -49,8 +44,4 @@ export async function deleteDocument(notebookId: string, documentId: string) {
 
 export function originalUrl(notebookId: string, documentId: string) {
   return apiUrl(`${documentPath(notebookId, documentId)}/original`);
-}
-
-export function fileCount(count: number) {
-  return `${count} ${count === 1 ? 'file' : 'files'}`;
 }
