@@ -7,7 +7,7 @@ Mongo collections for TILA. Auth collections are owned by **FastAPI Users + Bean
 | `users` | Accounts (FastAPI Users / Beanie) | `email`, `hashed_password`, `username`, `name`, `is_active`, `is_superuser`, `is_verified` | unique `email` (case-insensitive), unique `username` |
 | `accessTokens` | Active auth sessions (DatabaseStrategy) | `token`, `user_id`, `created_at` | unique `token` |
 | `notebooks` | Learning workspaces | `_id`, `userId`, `title`, `createdAt` | `userId + createdAt (desc) + _id (desc)` |
-| `documents` | Uploaded materials | `_id`, `userId`, `notebookId`, `name`, `mediaType`, `sizeBytes`, `status`, `storageKey`, `createdAt`, `attempts`, `claimId`, `leaseUntil`, `failureReason`, `unreadablePages` | `userId + notebookId + createdAt (desc) + _id (desc)` |
+| `documents` | Uploaded materials | `_id`, `userId`, `notebookId`, `name`, `mediaType`, `sizeBytes`, `status`, `storageKey`, `createdAt`, `attempts`, `claimId`, `failureReason`, `unreadablePages` | `userId + notebookId + createdAt (desc) + _id (desc)` |
 | `documentChunks` | Embedded passages | `_id` (`documentId:index`), `userId`, `notebookId`, `documentId`, `page`, `index`, `text`, `embedding` | `userId + documentId`; Atlas Vector Search `documentChunksVector` (384, cosine; filters `userId`, `notebookId`) |
 | `conversations` | Chat threads | `userId`, `notebookId`, `title` | `userId + updatedAt` |
 | `messages` | Chat messages | `conversationId`, `role`, `content`, `createdAt` | `conversationId + createdAt` |

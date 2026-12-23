@@ -1,24 +1,68 @@
-# Notebook pages and local uploads
+# Notebook uploads and ingestion
 
-Phase 1 adds subject notebooks and private file uploads to TILA's React dashboard. The implementation is in the working tree on the `Notebook` branch. It uses the existing FastAPI Users session, Motor repositories backed by hosted MongoDB Atlas, and local disk for original files. [Task history](../brain/task-history/notebook-uploads.md)
+Students create a subject notebook, upload notes, and TILA turns readable text into searchable passages with page numbers. [Task history](../brain/task-history/notebook-uploads.md) · [Plan](../stories/notebook-uploads/plan.md) · [Continuation notes](../stories/notebook-uploads/HANDOFF.md)
 
-## Student flow
+## Scope and status
 
-1. Use My Notebooks or New Notebook in the dashboard sidebar. The create form opens the new notebook at `/dashboard/notebooks/:notebookId`. The dashboard's recent notebooks use the same live notebook list.
-2. Choose one or more PDFs, UTF-8 TXT files, JPEGs, PNGs, or WebP images. Each file shows its own progress or error. The default maximum size is 20 MiB per file. Counts come from the persisted document records.
-3. Download an original from the notebook page. The API checks ownership of both the notebook and document on every request. Direct links also require an authenticated session.
+Branch `Notebook`.
 
-The [React notebook API](../../Web/src/app/features/notebook/notebook-api.ts) calls the [notebook routes](../../API/app/api/v1/notebooks.py) and [document routes](../../API/app/api/v1/documents.py). The [document service](../../API/app/services/document_service.py) checks the extension, size, and file signature or text encoding before passing the original to [local storage](../../API/app/storage/local.py). The file is stored under a generated storage key, and the metadata is written to Atlas with status `UPLOADED`.
+| Part | Status | Commit |
+|---|---|---|
+| Phase 0: Atlas Vector Search probe | passed | `63defae` |
+| Phase 1: notebooks and uploads | done | `63defae` |
+| Phase 2: extraction, chunks, embeddings, retry, delete | done except OCR | `0297c01` |
+| BullMQ queue and separate worker | done | `32fb8b8` |
+| Phase 3 (Tutor), Phase 4 (Quiz, Summary) | not started | |
 
-The original file directory and size limit are configurable in [API settings](../config.md). The original directory is outside the web root and excluded from Git. Use the storage key to locate each original, so a future object storage adapter can preserve document IDs and links. OCR, indexing, and Tutor retrieval begin in later phases.
+## Technologies
+
+| Tool | Role |
+|---|---|
+| FastAPI, FastAPI Users | API and cookie sessions |
+| MongoDB Atlas (Motor) | Notebooks, documents, `documentChunks` |
+| Atlas Vector Search | Index `documentChunksVector` over passage embeddings |
+| Local disk | Private original files |
+| pypdf, pypdfium2, Pillow | Read PDF text, render pages, prepare images |
+| sentence-transformers, `bge-small-en-v1.5` | Local 384-dimension embeddings |
+| BullMQ on Redis | `document.ingest` jobs |
+| React, TypeScript | Notebook pages |
+
+## End-to-end flow
+
+1. **Upload.** [`documents.py`](../../API/app/api/v1/documents.py) → `document_service.upload` ([service](../../API/app/services/document_service.py)) checks ownership, extension, size and signature, stores the original under a generated key ([`LocalStorage`](../../API/app/storage/local.py)), saves the row as `UPLOADED` and calls `enqueue_ingest` ([queue](../../API/app/workers/queue.py)).
+2. **Deliver.** [`document_worker.handle`](../../API/app/workers/document_worker.py) calls `document_repository.claim`, which sets `PROCESSING` and a new `claimId`. A 60 s `sweep` re-queues unfinished rows.
+3. **Extract.** `extract_pages` ([pipeline](../../API/app/document_processing/pipeline.py)) reads page text. A page with under 20 characters, or under 200 plus an image, goes to `ocr_page`, which currently raises `OcrUnavailable`.
+4. **Index.** [`ingestion_service.process`](../../API/app/services/ingestion_service.py) runs `chunk_pages` (1,200 characters, 200 overlap, never across pages), `embed_documents`, then `replace_for_document`. Status becomes `READY` or `FAILED`.
+5. **Show.** The [notebook page](../../Web/src/app/features/notebook/pages/notebook-detail/NotebookDetailPage.tsx) polls while files are pending, shows failure reasons and unread pages, and offers Retry and Delete.
+
+Example: a three-page PDF whose page 2 is a blank scan ends `READY`, with chunks from pages 1 and 3 and `unreadablePages: [2]`.
+
+## Decisions
+
+- Originals on disk, text and embeddings in Atlas. [ADR-0005](../brain/decisions/ADR-0005-atlas-vector-search-local-embeddings.md).
+- BullMQ replaced the in-process polling loop of the first Phase 2 build, following AtlasAI's job design. [ADR-0006](../brain/decisions/ADR-0006-bullmq-ingestion-queue.md).
+- MongoDB stays the source of truth; three claims per document, counted in `attempts`.
+- The user chose to commit Phase 1 and 2 before the queue work.
+- **Open:** OCR engine (Gemini or Tesseract). Choosing Gemini sends page images to Google.
+- **Assumption:** notes are mainly English.
 
 ## Verification
 
-- `npm test` passed with 14 API tests and three web tests. The React type check and production build passed. Ruff passed for changed backend files. The repository-wide lint command still reports existing gateway and gateway-test lint errors.
-- A live Atlas API run with two disposable accounts verified creation, owner-scoped lists, cookie and CSRF enforcement, uploads, size and type errors, accurate counts, byte-for-byte downloads, and denial of another user's notebook and direct file URLs.
-- A browser run created a notebook from the sidebar using the keyboard, uploaded a PDF and PNG, and rejected a bad PDF. Refresh preserved the count and downloads. The dashboard linked to the new notebook. The detail page fit 1200px and 390px viewports without horizontal overflow, and the upload action was keyboard focusable.
-- The temporary verification accounts, notebooks, and original files were removed after the checks.
+Run on 2026-12-23:
 
-## Next phase
+- `npm test`: 69 API tests and 3 web tests passed. Web type check and production build passed.
+- `npm run lint`: 123 errors. The baseline had the same count, all in gateway code and its tests.
+- `python -m scripts.verify_ingestion` (temporary database and queue prefix): passed twice in a row, covering Redis down on upload, a killed worker, retry, owner-only search and delete.
+- A worker started with Redis down for seven minutes consumed jobs once Redis returned.
+- Browser, at desktop and 375 px widths, on the Phase 2 build before the queue: upload, status updates, retry, delete. The web app has not changed since.
+- Phase 1 was also checked in the browser and with two Atlas accounts.
+- Two independent reviews; their Critical and Important findings were fixed, or documented below.
+- `/TestCode` was not run. `scripts/compare_ocr.py` has never been run.
 
-Build the ingestion worker against the same document records. Read each original by its storage key, extract text or run OCR as appropriate, preserve page locations, and mark a document ready once Atlas can retrieve its chunks.
+## Known gaps and next steps
+
+1. Restart `npm run dev` to get the separate `dev:worker` task.
+2. Put 6 to 10 samples in `API/data/ocr-samples/`, run `python -m scripts.compare_ocr data/ocr-samples` from `API/`, pick an engine and implement `ocr_page`.
+3. Phase 3: scoped retrieval and Tutor with page citations. Keep only chunks whose document is `READY`.
+
+Limits are listed in [gaps](../brain/gaps.md).

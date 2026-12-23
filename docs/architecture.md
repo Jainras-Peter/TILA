@@ -24,7 +24,8 @@ flowchart TD
 | App DB | MongoDB (Motor) |
 | Vector | MongoDB Atlas Vector Search on `documentChunks` |
 | LLM | `app/ai/gateway` with main + fallback providers |
-| Dev runner | `npm run dev` (Turbo terminal UI for uvicorn and Vite) |
+| Jobs | BullMQ on Redis ([jobs.md](jobs.md)) |
+| Dev runner | `npm run dev` (Turbo terminal UI for uvicorn, the worker and Vite) |
 
 ## Backend request flow
 

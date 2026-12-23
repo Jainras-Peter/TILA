@@ -26,6 +26,6 @@ For a new feature, put its screens and API calls under the feature folder. Reuse
 
 ## Development and build
 
-From the repository root, run `npm ci` to install Turbo and `npm run setup` to install the service dependencies on a fresh checkout. Run `npm run dev` in an interactive terminal. Use **↑** and **↓** to switch between `dev:api` and `dev:web` logs, and **Ctrl+C** to stop both. Run `npm run dev -- --ui=stream` for combined streaming output.
+From the repository root, run `npm ci` to install Turbo and `npm run setup` to install the service dependencies on a fresh checkout. Run `npm run dev` in an interactive terminal. Use **↑** and **↓** to switch between the `dev:api`, `dev:worker` and `dev:web` logs, and **Ctrl+C** to stop them. Run `npm run dev -- --ui=stream` for combined streaming output.
 
 Vite's dev and preview servers use port 4200 and proxy `/api` and `/llm` to FastAPI on port 8000. See the [Web README](../Web/README.md) for build and hosting commands.
