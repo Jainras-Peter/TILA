@@ -1,0 +1,48 @@
+.tila-public {
+  --public-paper: #f5f2e8;
+  --public-surface: #fffdf7;
+  --public-ink: #202820;
+  --public-muted: #51594b;
+  --public-green: #264837;
+  --public-line: #d9ddca;
+  --public-field-line: #788272;
+  --public-highlight: #e2e9d8;
+  --public-mustard: #e5bd57;
+  --public-serif: 'Instrument Serif', Georgia, serif;
+
+  min-height: 100vh;
+  background: var(--public-paper);
+  color: var(--public-ink);
+}
+
+.tila-public ::selection {
+  background: var(--public-highlight);
+  color: var(--public-ink);
+}
+
+.tila-public :is(a, button):focus-visible {
+  outline: 2px solid var(--public-green);
+  outline-offset: 4px;
+}
+
+.public-wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: fit-content;
+  font: 700 1.55rem/1 'Space Grotesk', sans-serif;
+  letter-spacing: -0.06em;
+}
+
+.public-wordmark__mark {
+  display: grid;
+  width: 33px;
+  height: 33px;
+  place-items: center;
+  border-radius: 5px 5px 12px 5px;
+  background: var(--public-green);
+  color: var(--public-surface);
+  font-family: var(--public-serif);
+  font-size: 1.45rem;
+  font-weight: 400;
+}

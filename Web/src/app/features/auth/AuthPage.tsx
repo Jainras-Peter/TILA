@@ -1,8 +1,8 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../core/auth/AuthProvider';
-
-const fieldClass = 'w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-slate-900 focus:outline-none focus:ring-2 focus:ring-tila-brand/40 focus:border-tila-brand';
+import { Wordmark } from '../../shared/components/wordmark/Wordmark';
+import './AuthPage.css';
 
 function AuthField({ name, label, autoComplete, type = 'text', minLength, pattern }: {
   name: string;
@@ -13,14 +13,14 @@ function AuthField({ name, label, autoComplete, type = 'text', minLength, patter
   pattern?: string;
 }) {
   return (
-    <div>
-      <label className="block text-sm font-medium text-slate-700 mb-1.5" htmlFor={name}>{label}</label>
+    <div className="auth-page__field">
+      <label htmlFor={name}>{label}</label>
       <input id={name} name={name} type={type} autoComplete={autoComplete}
-        required minLength={minLength} pattern={pattern} className={fieldClass}
+        required minLength={minLength} pattern={pattern}
         aria-describedby={autoComplete === 'new-password' ? 'password-hint' : undefined}
       />
       {autoComplete === 'new-password' && (
-        <p id="password-hint" className="mt-1 text-xs text-slate-400">At least 8 characters.</p>
+        <p id="password-hint" className="auth-page__hint">At least 8 characters.</p>
       )}
     </div>
   );
@@ -65,18 +65,18 @@ export function AuthPage({ isRegistration = false }: { isRegistration?: boolean 
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 flex items-center justify-center px-4 py-12">
-      <div className="w-full max-w-md">
-        <Link to="/" className="inline-flex items-center gap-2 mb-8">
-          <span className="w-9 h-9 rounded-lg bg-tila-brand text-white font-bold flex items-center justify-center">T</span>
-          <span className="text-xl font-bold text-slate-900">TILA</span>
-        </Link>
-        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-8">
-          <h1 className="text-2xl font-bold text-slate-900">{isRegistration ? 'Create account' : 'Log in'}</h1>
-          <p className="mt-1 text-sm text-slate-500">
-            {isRegistration ? 'Start learning with TILA in a minute.' : 'Welcome back. Continue learning with your username.'}
-          </p>
-          <form className="mt-6 space-y-4" onSubmit={submit}>
+    <div className="tila-public auth-page">
+      <header className="auth-page__header">
+        <div className="auth-page__header-inner">
+          <Wordmark />
+        </div>
+      </header>
+
+      <main className="auth-page__layout">
+        <section className="auth-page__panel" aria-labelledby="auth-title">
+          <h1 id="auth-title">{isRegistration ? 'Create account' : 'Log in'}</h1>
+          {!isRegistration && <p className="auth-page__intro">Log in with your username.</p>}
+          <form className="auth-page__form" onSubmit={submit}>
             {isRegistration && (
               <>
                 <AuthField name="name" label="Name" autoComplete="name" />
@@ -89,21 +89,19 @@ export function AuthPage({ isRegistration = false }: { isRegistration?: boolean 
             <AuthField name="password" label="Password" type="password" minLength={8}
               autoComplete={isRegistration ? 'new-password' : 'current-password'}
             />
-            {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
-            <button type="submit" disabled={submitting}
-              className="w-full rounded-xl bg-tila-brand text-white font-semibold py-2.5 hover:bg-tila-brandHover disabled:opacity-60 transition-colors"
-            >
+            {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
+            <button type="submit" disabled={submitting} className="auth-page__submit">
               {submitting ? progress : action}
             </button>
           </form>
-          <p className="mt-6 text-sm text-slate-500 text-center">
-            {isRegistration ? 'Already have an account? ' : 'New to TILA? '}
-            <Link to={isRegistration ? '/auth/login' : '/auth/register'} className="text-tila-brand font-semibold hover:underline">
-              {isRegistration ? 'Log in' : 'Sign up'}
+          <p className="auth-page__alternate">
+            {isRegistration ? 'Already have an account? ' : 'New to Tila? '}
+            <Link to={isRegistration ? '/auth/login' : '/auth/register'}>
+              {isRegistration ? 'Log in' : 'Create account'}
             </Link>
           </p>
-        </div>
-      </div>
+        </section>
+      </main>
     </div>
   );
 }

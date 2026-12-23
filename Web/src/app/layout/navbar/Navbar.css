@@ -1,0 +1,129 @@
+.landing-header {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: var(--public-surface);
+  border-bottom: 1px solid var(--public-line);
+}
+
+.landing-header__inner {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  min-height: 74px;
+}
+
+.landing-navigation {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 1.5rem;
+  font-size: 0.875rem;
+  font-weight: 650;
+}
+
+.landing-navigation__sections,
+.landing-navigation__account {
+  display: flex;
+  align-items: center;
+  gap: clamp(1rem, 2.4vw, 2rem);
+}
+
+.landing-navigation__sections {
+  grid-column: 2;
+}
+
+.landing-navigation__account {
+  grid-column: 3;
+  justify-content: flex-end;
+  gap: clamp(0.75rem, 1.5vw, 1.25rem);
+  min-height: 42px;
+}
+
+.landing-navigation a:hover {
+  color: var(--public-green);
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.landing-navigation .landing-account-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 42px;
+  padding-inline: 0.9rem;
+  border-radius: 6px;
+  background: var(--public-green);
+  color: var(--public-surface);
+  white-space: nowrap;
+}
+
+.landing-navigation .landing-account-link:hover {
+  background: var(--public-ink);
+  color: var(--public-surface);
+  text-decoration: none;
+}
+
+.landing-menu-toggle {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .landing-header__inner {
+    grid-template-columns: 1fr auto;
+    grid-template-rows: 62px auto;
+    min-height: 62px;
+  }
+
+  .landing-menu-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.6rem;
+    min-width: 44px;
+    min-height: 44px;
+    font-size: 0.875rem;
+    font-weight: 650;
+  }
+
+  .landing-menu-toggle__icon {
+    width: 16px;
+    height: 8px;
+    border-block: 1px solid currentColor;
+  }
+
+  .landing-navigation {
+    display: none;
+    grid-column: 1 / -1;
+    padding: 0.65rem 0 1rem;
+    border-top: 1px solid var(--public-line);
+  }
+
+  .landing-navigation[data-open='true'] {
+    display: block;
+  }
+
+  .landing-navigation__sections,
+  .landing-navigation__account {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+  }
+
+  .landing-navigation__account {
+    margin-top: 0.35rem;
+    padding-top: 0.35rem;
+    border-top: 1px solid var(--public-line);
+  }
+
+  .landing-navigation a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  .landing-navigation .landing-account-link {
+    justify-content: center;
+    width: fit-content;
+    margin-top: 0.3rem;
+  }
+}
