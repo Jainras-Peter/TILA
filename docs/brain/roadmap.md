@@ -5,7 +5,7 @@ Status values: `not-started` | `in-progress` | `partial` | `done`
 | Phase | Name | Status | Notes |
 |-------|------|--------|-------|
 | 1 | Foundation (folder structure, config, API shell) | `partial` | Scaffold exists; LLM gateway implemented; many empty placeholders; Atlas-style agent docs added |
-| 2 | Authentication | `partial` | FastAPI Users cookie + DB sessions; login/register + dashboard shell; no reset/verify yet |
+| 2 | Authentication | `partial` | React registration, sign-in, session restoration, protected dashboard, and sign-out via FastAPI Users and MongoDB. Password recovery and verification remain open. [Current implementation](../Implementations/authentication_2026-12-23.md) |
 | 3 | Notebook CRUD | `not-started` | |
 | 4 | Documents upload/storage | `not-started` | |
 | 5 | Document processing | `not-started` | |

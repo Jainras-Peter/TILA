@@ -20,7 +20,7 @@ Routes are `/`, `/auth/login`, `/auth/register`, and `/dashboard`. The dashboard
 React page → auth context or feature API module → shared API client → FastAPI
 ```
 
-The app seeds the CSRF cookie and requests `/api/v1/users/me` before deciding how to route a guest or authenticated user. The shared client sends credentials and includes the CSRF header on write requests when the cookie is present. FastAPI owns the session.
+The app seeds the CSRF cookie and requests `/api/v1/users/me` before deciding how to route a guest or authenticated user. The shared client sends credentials and includes the CSRF header on write requests when the cookie is present. FastAPI owns the session. See the [authentication implementation](Implementations/authentication_2026-12-23.md) for the full browser-to-database flow.
 
 For a new feature, put its screens and API calls under the feature folder. Reuse the shared client and [design tokens](design.md). Add the route to `App.tsx` and use the appropriate route guard.
 
