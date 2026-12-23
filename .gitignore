@@ -45,6 +45,7 @@ env/
 
 # Vector DB & Storage
 /data/
+/API/data/
 /vector_store/
 /chroma_db/
 /faiss_index/

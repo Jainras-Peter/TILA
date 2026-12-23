@@ -22,6 +22,8 @@ Copy `API/.env.example` → `.env`. Never commit `.env`.
 | `MAIN_LLM_RETRY_*` / `FALLBACK_LLM_*` | Gateway resiliency |
 | `MONGODB_URI` | MongoDB Atlas (or local) connection string |
 | `MONGODB_DB_NAME` | Database name (default `tila`) |
+| `UPLOAD_STORAGE_DIR` | Private original-file directory (default `API/data/uploads`) |
+| `UPLOAD_MAX_SIZE_MB` | Maximum size per original file in MiB (default 20) |
 | `AUTH_SECRET` | CSRF signing + FastAPI Users token secrets |
 | `AUTH_COOKIE_MAX_AGE` | Session lifetime seconds (default 604800 = 7 days) |
 | `AUTH_COOKIE_NAME` | HTTP-only auth cookie (default `tilaauth`) |

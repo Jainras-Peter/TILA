@@ -9,13 +9,20 @@ from app.ai.gateway.router import router as llm_gateway_router
 from app.api.v1.router import api_router
 from app.core.config import get_settings
 from app.core.database import close_mongo_connection, connect_to_mongo
+from app.core.exceptions import DomainError
+from app.middleware.error_handler import domain_error_handler
+from app.repositories import document_repository, notebook_repository
 
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
-    await connect_to_mongo()
-    yield
-    await close_mongo_connection()
+    try:
+        await connect_to_mongo()
+        await notebook_repository.ensure_indexes()
+        await document_repository.ensure_indexes()
+        yield
+    finally:
+        await close_mongo_connection()
 
 
 settings = get_settings()
@@ -29,6 +36,7 @@ app = FastAPI(
     version="1.0.0",
     lifespan=lifespan,
 )
+app.add_exception_handler(DomainError, domain_error_handler)
 
 app.add_middleware(
     CORSMiddleware,

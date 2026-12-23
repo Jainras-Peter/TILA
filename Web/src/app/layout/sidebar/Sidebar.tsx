@@ -1,8 +1,13 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../core/auth/AuthProvider';
+import { notebookListPath } from '../../features/notebook/notebook-api';
 
-const navItems = ['Dashboard', 'My Notebooks', 'AI Tutor', 'Mock Tests', 'Study Path', 'Analytics', 'Settings'];
+const futureItems = ['AI Tutor', 'Mock Tests', 'Study Path', 'Analytics', 'Settings'];
+const navItems = [
+  { label: 'Dashboard', to: '/dashboard' },
+  { label: 'My Notebooks', to: notebookListPath },
+];
 
 export function Sidebar() {
   const { user, logout } = useAuth();
@@ -25,8 +30,8 @@ export function Sidebar() {
   }
 
   return (
-    <aside className="w-64 shrink-0 bg-white border-r border-slate-200 flex flex-col min-h-screen">
-      <div className="px-5 pt-6 pb-4">
+    <aside className="flex shrink-0 flex-col border-b border-slate-200 bg-white md:min-h-screen md:w-64 md:border-b-0 md:border-r">
+      <div className="flex items-center justify-between gap-3 px-4 py-4 md:block md:px-5 md:pt-6">
         <div className="flex items-center gap-2.5">
           <div className="w-9 h-9 rounded-lg bg-tila-brand text-white font-bold flex items-center justify-center">T</div>
           <div>
@@ -35,23 +40,27 @@ export function Sidebar() {
           </div>
         </div>
 
-        <button
-          type="button"
-          className="mt-5 w-full rounded-xl bg-tila-brand text-white text-sm font-semibold py-2.5 hover:bg-tila-brandHover transition-colors"
+        <Link
+          to={`${notebookListPath}/new`}
+          className="block rounded-xl bg-tila-brand px-3 py-2.5 text-center text-sm font-semibold text-white transition-colors hover:bg-tila-brandHover md:mt-5 md:w-full"
         >
           + New Notebook
-        </button>
+        </Link>
       </div>
 
-      <nav className="flex-1 px-3 space-y-1">
-        {navItems.map((label) => (
-          <Link
+      <nav aria-label="Dashboard navigation" className="flex flex-1 gap-1 px-3 md:flex-col">
+        {navItems.map(({ label, to }) => (
+          <NavLink
             key={label}
-            to="/dashboard"
-            aria-current={label === 'Dashboard' ? 'page' : undefined}
-            className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium hover:bg-slate-50 transition-colors bg-tila-brandSoft text-tila-brand"
+            to={to}
+            end={to === '/dashboard'}
+            className={({ isActive }) => `rounded-xl px-3 py-2.5 text-sm font-medium transition-colors ${isActive ? 'bg-tila-brandSoft text-tila-brand' : 'text-slate-700 hover:bg-slate-50'}`}
           >
-            <span className="w-5 text-center opacity-70">•</span>
+            {label}
+          </NavLink>
+        ))}
+        {futureItems.map((label) => (
+          <Link key={label} to="/dashboard" className="hidden rounded-xl px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50 md:block">
             {label}
           </Link>
         ))}
@@ -60,7 +69,7 @@ export function Sidebar() {
       <div className="border-t border-slate-200 p-3 relative">
         <button
           type="button"
-          className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50"
+          className="hidden w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50 md:flex"
         >
           <span className="w-5 text-center">⌕</span>
           Search
@@ -79,7 +88,7 @@ export function Sidebar() {
         </button>
 
         {profileOpen && (
-          <div className="absolute left-3 right-3 bottom-16 bg-white border border-slate-200 rounded-xl shadow-lg p-4 z-20">
+          <div className="absolute left-3 right-3 top-full z-20 rounded-xl border border-slate-200 bg-white p-4 shadow-lg md:bottom-16 md:top-auto">
             <div className="text-sm font-semibold text-slate-900 truncate">{user?.name}</div>
             <div className="text-xs text-slate-500 truncate mt-0.5">{user?.email}</div>
             <div className="text-xs text-slate-400 truncate mt-0.5">&#64;{user?.username}</div>

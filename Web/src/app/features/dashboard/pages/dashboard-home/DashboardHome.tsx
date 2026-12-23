@@ -1,4 +1,7 @@
+import { Link } from 'react-router-dom';
 import { useAuth } from '../../../../core/auth/AuthProvider';
+import { fileCount, notebookListPath, notebookPath } from '../../../notebook/notebook-api';
+import { useNotebookList } from '../../../notebook/useNotebookList';
 
 const goalProgress = 65;
 const stats = [
@@ -6,14 +9,9 @@ const stats = [
   { label: 'This Week', value: '12.5 hrs', hint: 'Focused study' },
   { label: 'Quiz Average', value: '88%', hint: 'Last 5 quizzes' },
 ];
-const notebooks = [
-  { title: 'AI Fundamentals', edited: 'Last edited 2h ago' },
-  { title: 'Vector Databases', edited: 'Last edited yesterday' },
-  { title: 'Python for ML', edited: 'Last edited 3 days ago' },
-];
-
 export function DashboardHome() {
   const { user } = useAuth();
+  const { notebooks, error, retry } = useNotebookList();
   const greetingName = user?.name.trim().split(/\s+/)[0] || 'there';
 
   return (
@@ -83,19 +81,28 @@ export function DashboardHome() {
           <div>
             <div className="flex items-center justify-between mb-3">
               <h3 className="text-lg font-bold text-slate-900">Recent Notebooks</h3>
-              <button type="button" className="text-sm font-semibold text-tila-brand">View All</button>
+              <Link to={notebookListPath} className="text-sm font-semibold text-tila-brand">View all</Link>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              {notebooks.map((notebook) => (
-                <div key={notebook.title} className="bg-white rounded-2xl border border-slate-200 p-4 hover:border-tila-brand/40 transition-colors">
-                  <div className="w-9 h-9 rounded-lg bg-tila-brandSoft text-tila-brand flex items-center justify-center text-sm font-bold mb-3">
-                    N
-                  </div>
-                  <div className="font-semibold text-slate-900">{notebook.title}</div>
-                  <div className="mt-1 text-xs text-slate-500">{notebook.edited}</div>
-                </div>
-              ))}
-            </div>
+            {error ? (
+              <p role="alert" className="text-sm text-slate-600">
+                Could not load notebooks.{' '}
+                <button onClick={retry} className="font-semibold text-tila-brand">Try again</button>
+              </p>
+            ) : !notebooks ? <p role="status">Loading notebooks…</p> : notebooks.length === 0 ? (
+              <p className="text-sm text-slate-600">
+                No notebooks yet.{' '}
+                <Link to={`${notebookListPath}/new`} className="font-semibold text-tila-brand">Create a notebook</Link>
+              </p>
+            ) : (
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                {notebooks.slice(0, 3).map((notebook) => (
+                  <Link key={notebook.id} to={notebookPath(notebook.id)} className="rounded-2xl border border-slate-200 bg-white p-4 transition-colors hover:border-tila-brand">
+                    <div className="break-words font-semibold text-slate-900">{notebook.title}</div>
+                    <div className="mt-1 text-xs text-slate-600">{fileCount(notebook.documentCount)}</div>
+                  </Link>
+                ))}
+              </div>
+            )}
           </div>
         </div>
 

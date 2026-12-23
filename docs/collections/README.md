@@ -6,8 +6,8 @@ Mongo collections for TILA. Auth collections are owned by **FastAPI Users + Bean
 |------------|---------|------------|---------|
 | `users` | Accounts (FastAPI Users / Beanie) | `email`, `hashed_password`, `username`, `name`, `is_active`, `is_superuser`, `is_verified` | unique `email` (case-insensitive), unique `username` |
 | `accessTokens` | Active auth sessions (DatabaseStrategy) | `token`, `user_id`, `created_at` | unique `token` |
-| `notebooks` | Learning workspaces | `userId`, `title`, `createdAt` | `userId + createdAt` |
-| `documents` | Uploaded materials | `userId`, `notebookId`, `status`, `storageKey` | `notebookId`, `userId + status` |
+| `notebooks` | Learning workspaces | `_id`, `userId`, `title`, `createdAt` | `userId + createdAt (desc) + _id (desc)` |
+| `documents` | Uploaded materials | `_id`, `userId`, `notebookId`, `name`, `mediaType`, `sizeBytes`, `status`, `storageKey`, `createdAt` | `userId + notebookId + createdAt (desc) + _id (desc)` |
 | `documentChunks` | Chunk metadata | `documentId`, `notebookId`, `index`, `textPreview` | `documentId`, `notebookId` |
 | `conversations` | Chat threads | `userId`, `notebookId`, `title` | `userId + updatedAt` |
 | `messages` | Chat messages | `conversationId`, `role`, `content`, `createdAt` | `conversationId + createdAt` |
@@ -20,7 +20,10 @@ Mongo collections for TILA. Auth collections are owned by **FastAPI Users + Bean
 
 ### Document status (closed set)
 
-`UPLOADING` | `PROCESSING` | `READY` | `FAILED`
+`UPLOADED` | `PROCESSING` | `READY` | `FAILED`
+
+`UPLOADED` means the original and metadata were saved. Later ingestion moves
+documents through `PROCESSING` before they are available to Tutor.
 
 ### Message role (closed set)
 

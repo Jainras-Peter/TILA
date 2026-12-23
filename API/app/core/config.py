@@ -1,4 +1,5 @@
 from functools import lru_cache
+from pathlib import Path
 
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -19,6 +20,11 @@ class Settings(BaseSettings):
         alias="MONGODB_URI",
     )
     mongodb_db_name: str = Field(default="tila", alias="MONGODB_DB_NAME")
+    upload_storage_dir: Path = Field(
+        default=Path(__file__).resolve().parents[2] / "data" / "uploads",
+        alias="UPLOAD_STORAGE_DIR",
+    )
+    upload_max_size_mb: int = Field(default=20, ge=1, alias="UPLOAD_MAX_SIZE_MB")
 
     auth_secret: str = Field(
         default="change-me-in-production-tila-auth-secret",

@@ -6,8 +6,8 @@ Status values: `not-started` | `in-progress` | `partial` | `done`
 |-------|------|--------|-------|
 | 1 | Foundation (folder structure, config, API shell) | `partial` | Scaffold exists; LLM gateway implemented; many empty placeholders; Atlas-style agent docs added |
 | 2 | Authentication | `partial` | React registration, sign-in, session restoration, protected dashboard, and sign-out via FastAPI Users and MongoDB. Password recovery and verification remain open. [Current implementation](../Implementations/authentication_2026-12-23.md) |
-| 3 | Notebook CRUD | `not-started` | |
-| 4 | Documents upload/storage | `not-started` | |
+| 3 | Notebook CRUD | `partial` | Students can create, list, and open notebooks. |
+| 4 | Documents upload/storage | `done` | Notebook pages upload, list, and download private local originals. [Phase 1 implementation](../Implementations/notebook-uploads_2026-12-23.md) |
 | 5 | Document processing | `not-started` | |
 | 6 | RAG | `not-started` | |
 | 7 | AI Chat | `not-started` | Gateway ready as LLM door |

@@ -12,7 +12,7 @@ TILA is a React and TypeScript SPA built with Vite and Tailwind CSS. The package
 | Features | `features/` | Landing, sign-in and registration, and the dashboard |
 | Layout | `layout/` | Public navbar and dashboard sidebar |
 
-Routes are `/`, `/auth/login`, `/auth/register`, and `/dashboard`. The dashboard still uses sample data.
+Public routes are `/`, `/auth/login`, and `/auth/register`. The protected dashboard includes `/dashboard/notebooks`, `/dashboard/notebooks/new`, and `/dashboard/notebooks/:notebookId`. Recent notebooks come from the notebook API. Other dashboard widgets still use sample data.
 
 ## Data flow
 

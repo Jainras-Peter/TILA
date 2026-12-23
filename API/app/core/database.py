@@ -53,7 +53,7 @@ async def close_mongo_connection() -> None:
 
 
 async def get_user_db() -> AsyncGenerator:
-    from fastapi_users.db import BeanieUserDatabase
+    from fastapi_users_db_beanie import BeanieUserDatabase
 
     yield BeanieUserDatabase(User)
 

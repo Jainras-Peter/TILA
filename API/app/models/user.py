@@ -1,5 +1,5 @@
 from beanie import Document, Indexed
-from fastapi_users.db import BeanieBaseUser
+from fastapi_users_db_beanie import BeanieBaseUser
 
 
 class User(BeanieBaseUser, Document):
