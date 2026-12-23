@@ -17,6 +17,7 @@ from app.core.exceptions import (
 from app.repositories import chunk_repository, document_repository
 from app.services import notebook_service
 from app.storage.local import BLOCK_BYTES, LocalStorage
+from app.workers.queue import enqueue_ingest
 
 MEDIA_TYPES = {
     ".pdf": "application/pdf",
@@ -99,6 +100,7 @@ async def upload(user_id: str, notebook_id: str, name: str, source: BinaryIO) ->
         # may have committed the row, so preserve the original in that case.
         await asyncio.to_thread(storage.delete, document_id)
         raise
+    await enqueue_ingest(document)
     return document
 
 
@@ -123,7 +125,9 @@ async def retry(user_id: str, notebook_id: str, document_id: str) -> dict:
     await _require_document(user_id, notebook_id, document_id)
     if not await document_repository.reset_failed(user_id, notebook_id, document_id):
         raise DocumentNotRetryable()
-    return await _require_document(user_id, notebook_id, document_id)
+    document = await _require_document(user_id, notebook_id, document_id)
+    await enqueue_ingest(document)
+    return document
 
 
 async def delete(user_id: str, notebook_id: str, document_id: str) -> None:

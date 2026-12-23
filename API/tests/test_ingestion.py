@@ -21,14 +21,16 @@ def fakes(tmp_path, monkeypatch):
     fake = SimpleNamespace(
         extract=AsyncMock(return_value=[Page(1, "Force is mass times acceleration.")]),
         finish=AsyncMock(return_value=True),
-        renew=AsyncMock(return_value=True),
+        still=AsyncMock(return_value=True),
+        find=AsyncMock(return_value=None),
         replace=AsyncMock(),
         delete=AsyncMock(),
     )
     monkeypatch.setattr(service, "extract_pages", fake.extract)
     monkeypatch.setattr(service, "embed_documents", lambda texts: [[0.5]] * len(texts))
     monkeypatch.setattr(service.document_repository, "finish", fake.finish)
-    monkeypatch.setattr(service.document_repository, "renew", fake.renew)
+    monkeypatch.setattr(service.document_repository, "still_claimed", fake.still)
+    monkeypatch.setattr(service.document_repository, "find_owned", fake.find)
     monkeypatch.setattr(service.chunk_repository, "replace_for_document", fake.replace)
     monkeypatch.setattr(service.chunk_repository, "delete_for_document", fake.delete)
     monkeypatch.setattr(
@@ -73,9 +75,10 @@ async def test_missing_original(fakes):
     assert outcome(fakes)[2] == "The original file is missing. Delete it and upload it again."
 
 
-async def test_unexpected_error_is_left_for_retry(fakes):
+async def test_unexpected_error_is_raised_for_the_queue_to_retry(fakes):
     fakes.extract.side_effect = RuntimeError("secret detail")
-    await service.process(document())
+    with pytest.raises(RuntimeError):
+        await service.process(document())
     fakes.finish.assert_not_awaited()
 
 
@@ -93,11 +96,11 @@ async def test_deleted_while_processing_leaves_no_chunks(fakes):
     fakes.delete.assert_awaited_once_with("owner", "doc")
 
 
-async def test_progress_renews_the_claim(fakes):
+async def test_progress_checks_the_claim(fakes):
     await service.process(document())
-    fakes.renew.reset_mock()  # process() also renews before embedding
+    fakes.still.reset_mock()  # process() also checks before embedding
     await fakes.extract.await_args.args[3]()
-    fakes.renew.assert_awaited_once_with("doc", "claim")
+    fakes.still.assert_awaited_once_with("doc", "claim")
 
 
 async def test_rerun_writes_the_same_chunk_positions(fakes):
@@ -107,15 +110,27 @@ async def test_rerun_writes_the_same_chunk_positions(fakes):
     assert first == second
 
 
-async def test_deleted_note_stops_being_processed(fakes):
-    fakes.renew.return_value = False
+async def stop_on_first_page(path, media_type, ocr, on_page):
+    await on_page()
+    raise AssertionError("kept going after losing the claim")
 
-    async def extract(path, media_type, ocr, on_page):
-        await on_page()
-        raise AssertionError("kept going after the note was deleted")
 
-    fakes.extract.side_effect = extract
+async def test_deleted_note_stops_and_leaves_no_chunks(fakes):
+    fakes.still.return_value = False
+    fakes.extract.side_effect = stop_on_first_page
     await service.process(document())
     fakes.finish.assert_not_awaited()
     fakes.replace.assert_not_awaited()
     fakes.delete.assert_awaited_once_with("owner", "doc")
+
+
+@pytest.mark.parametrize("where", ["while_extracting", "at_finish"])
+async def test_an_overtaken_run_keeps_the_newer_runs_chunks(fakes, where):
+    fakes.find.return_value = {"_id": "doc"}  # the row still exists: another run owns it
+    if where == "while_extracting":
+        fakes.still.return_value = False
+        fakes.extract.side_effect = stop_on_first_page
+    else:
+        fakes.finish.return_value = False
+    await service.process(document())
+    fakes.delete.assert_not_awaited()

@@ -1,4 +1,3 @@
-import asyncio
 import re
 from contextlib import asynccontextmanager
 
@@ -14,22 +13,22 @@ from app.core.exceptions import DomainError
 from app.middleware.error_handler import domain_error_handler
 from app.repositories import chunk_repository, document_repository, notebook_repository
 from app.workers import document_worker
+from app.workers.queue import close_queue
 
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
-    worker = None
     try:
         await connect_to_mongo()
         await notebook_repository.ensure_indexes()
         await document_repository.ensure_indexes()
         await chunk_repository.ensure_indexes()
-        worker = asyncio.create_task(document_worker.run())
+        if settings.job_role != "API":
+            await document_worker.start()
         yield
     finally:
-        if worker:
-            worker.cancel()
-            await asyncio.gather(worker, return_exceptions=True)
+        await document_worker.stop()
+        await close_queue()
         await close_mongo_connection()
 
 

@@ -16,7 +16,7 @@ GAVE_UP = "Processing failed. Try again."
 
 
 class _ClaimLost(Exception):
-    """The document was deleted while it was being processed."""
+    """The document was deleted, or a newer run took it over."""
 
 
 async def process(document: dict) -> None:
@@ -28,7 +28,7 @@ async def process(document: dict) -> None:
         return
 
     async def on_page() -> None:
-        if not await document_repository.renew(document_id, claim_id):
+        if not await document_repository.still_claimed(document_id, claim_id):
             raise _ClaimLost
 
     unreadable: list[int] = []
@@ -51,14 +51,14 @@ async def process(document: dict) -> None:
             document["userId"], document["notebookId"], document_id, chunks, embeddings
         )
     except _ClaimLost:
-        await chunk_repository.delete_for_document(document["userId"], document_id)
+        await _delete_chunks_if_gone(document)
     except UnprocessableDocument as error:
         await _finish(document, "FAILED", unreadable, str(error))
     except Exception:
         logger.exception("Ingestion failed documentId=%s attempt=%s", document_id, attempts)
-        # Otherwise leave it claimed: the lease expires and it is retried.
-        if attempts >= MAX_ATTEMPTS:
-            await _finish(document, "FAILED", unreadable, GAVE_UP)
+        if attempts < MAX_ATTEMPTS:
+            raise  # the queue retries it
+        await _finish(document, "FAILED", unreadable, GAVE_UP)
     else:
         await _finish(document, "READY", unreadable, None)
 
@@ -67,7 +67,17 @@ async def _finish(document: dict, status: str, unreadable: list[int], reason: st
     kept = await document_repository.finish(
         document["_id"], document["claimId"], status, unreadable, reason
     )
-    # Failed or deleted-meanwhile documents must not stay searchable.
-    if status == "FAILED" or not kept:
+    if not kept:
+        await _delete_chunks_if_gone(document)
+    elif status == "FAILED":
         await chunk_repository.delete_for_document(document["userId"], document["_id"])
     logger.info("Ingestion %s documentId=%s", status, document["_id"])
+
+
+async def _delete_chunks_if_gone(document: dict) -> None:
+    """A deleted note must not stay searchable; a newer run's chunks must survive."""
+    row = await document_repository.find_owned(
+        document["userId"], document["notebookId"], document["_id"]
+    )
+    if row is None:
+        await chunk_repository.delete_for_document(document["userId"], document["_id"])

@@ -1,5 +1,6 @@
 from functools import lru_cache
 from pathlib import Path
+from typing import Literal
 
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -26,6 +27,9 @@ class Settings(BaseSettings):
     )
     upload_max_size_mb: int = Field(default=20, ge=1, alias="UPLOAD_MAX_SIZE_MB")
 
+    redis_url: str = Field(default="redis://localhost:6379/1", alias="REDIS_URL")
+    job_role: Literal["ALL", "API", "WORKER"] = Field(default="ALL", alias="JOB_ROLE")
+
     auth_secret: str = Field(
         default="change-me-in-production-tila-auth-secret",
         alias="AUTH_SECRET",
@@ -39,6 +43,11 @@ class Settings(BaseSettings):
         default="http://localhost:4200",
         alias="CORS_ORIGINS",
     )
+
+    @property
+    def queue_prefix(self) -> str:
+        # Per database, so a temporary database never shares jobs with the real one.
+        return f"tila:{self.mongodb_db_name}"
 
     @property
     def is_production(self) -> bool:

@@ -5,6 +5,7 @@
  */
 import { existsSync } from "node:fs"
 import { join, dirname } from "node:path"
+import { connect } from "node:net"
 import { fileURLToPath } from "node:url"
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..")
@@ -31,6 +32,20 @@ const checks = [
 
 for (const check of checks) {
   if (!existsSync(check.path)) warnings.push(check.message)
+}
+
+const redisUp = await new Promise((resolve) => {
+  const socket = connect({ host: "localhost", port: 6379, timeout: 1000 })
+  const done = (up) => {
+    socket.destroy()
+    resolve(up)
+  }
+  socket.once("connect", () => done(true))
+  socket.once("error", () => done(false))
+  socket.once("timeout", () => done(false))
+})
+if (!redisUp) {
+  warnings.push("Redis is not answering on port 6379, so uploads will wait. Run: brew services start redis")
 }
 
 if (warnings.length > 0) {

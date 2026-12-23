@@ -23,6 +23,7 @@ dependencies = [
   "pypdfium2>=4",
   "pillow>=11",
   "sentence-transformers>=5",
+  "bullmq>=3.8,<4",
 ]
 
 [project.optional-dependencies]

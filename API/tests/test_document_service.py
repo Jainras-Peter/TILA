@@ -41,6 +41,8 @@ async def test_upload_keeps_original_under_generated_key(tmp_path, monkeypatch):
         upload_storage_dir=tmp_path, upload_max_size_mb=1,
     ))
 
+    monkeypatch.setattr(document_service, "enqueue_ingest", AsyncMock())
+
     contents = b"Force and acceleration"
     saved = await document_service.upload("owner", "physics", "../lecture.txt", BytesIO(contents))
 
@@ -90,7 +92,9 @@ def stored(tmp_path, monkeypatch):
         reset=AsyncMock(return_value=True),
         remove=AsyncMock(),
         chunks=AsyncMock(),
+        enqueue=AsyncMock(return_value=True),
     )
+    monkeypatch.setattr(document_service, "enqueue_ingest", fake.enqueue)
     monkeypatch.setattr(document_service.notebook_service, "require_owned", AsyncMock())
     monkeypatch.setattr(document_service.document_repository, "find_owned", fake.find)
     monkeypatch.setattr(document_service.document_repository, "reset_failed", fake.reset)
@@ -118,6 +122,7 @@ async def test_other_users_cannot_change_a_note(stored, monkeypatch, action):
 async def test_retry_requeues_a_failed_note(stored):
     await document_service.retry("owner", "physics", "doc")
     stored.reset.assert_awaited_once_with("owner", "physics", "doc")
+    stored.enqueue.assert_awaited_once()
 
 
 async def test_retry_refuses_a_note_that_did_not_fail(stored):
@@ -140,3 +145,23 @@ async def test_delete_unknown_note(stored):
     with pytest.raises(DocumentNotFound):
         await document_service.delete("owner", "physics", "doc")
     stored.remove.assert_not_awaited()
+
+
+@pytest.mark.parametrize("queued", [True, False])
+async def test_upload_is_queued_after_it_is_saved(tmp_path, monkeypatch, queued):
+    order = []
+    monkeypatch.setattr(document_service.notebook_service, "require_owned", AsyncMock())
+    monkeypatch.setattr(
+        document_service.document_repository, "create",
+        AsyncMock(side_effect=lambda row: order.append("saved")),
+    )
+    monkeypatch.setattr(document_service, "get_settings", lambda: SimpleNamespace(
+        upload_storage_dir=tmp_path, upload_max_size_mb=1,
+    ))
+    enqueue = AsyncMock(side_effect=lambda row: order.append("queued") or queued)
+    monkeypatch.setattr(document_service, "enqueue_ingest", enqueue)
+
+    saved = await document_service.upload("owner", "physics", "note.txt", BytesIO(b"note"))
+
+    assert order == ["saved", "queued"]
+    enqueue.assert_awaited_once_with(saved)
